@@ -124,7 +124,7 @@ jobs:
       - name: Build z_generals
         run: |
           set -o pipefail
-          cmake --build build/ios-vulkan --target z_generals -j"$(sysctl -n hw.ncpu)" 2>&1 | tee build.log
+          cmake --build build/ios-vulkan --target z_generals -j"$(sysctl -n hw.ncpu)" -- -k 0 2>&1 | tee build.log
 
       - name: Package unsigned IPA
         run: |

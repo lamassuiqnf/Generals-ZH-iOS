@@ -12,7 +12,7 @@ name: GeneralsXZH
 options:
   bundleIdPrefix: me.ammaar
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "16.4"  # GeneralsX @build iOS 06/12/2026 libc++ std::format(float) needs iOS 16.3+ (WOLQuickMatchMenu)
 targets:
   GeneralsXZH:
     type: application
