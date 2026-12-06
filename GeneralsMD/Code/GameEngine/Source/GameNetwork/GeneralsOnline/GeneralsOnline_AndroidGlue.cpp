@@ -16,13 +16,50 @@
 #include <cstdlib>
 #include <string>
 
+// GeneralsX @feature iOS launcher 06/12/2026 The same launcher->engine session contract on iOS:
+// the native launcher (GeneralsMD/Code/Main/IOSLauncher.mm) writes generalsonline_session.txt
+// into Library/Application Support, the iOS counterpart of Android's getFilesDir().
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#if defined(__ANDROID__) || (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE)
+#define GX_GO_HAS_LAUNCHER 1
+#else
+#define GX_GO_HAS_LAUNCHER 0
+#endif
+
+#if GX_GO_HAS_LAUNCHER
+#include <SDL3/SDL.h>
+namespace
+{
+	const char* GX_OnlineStorageDir()
+	{
 #if defined(__ANDROID__)
+		return SDL_GetAndroidInternalStoragePath();
+#else
+		static std::string s_dir;
+		if (s_dir.empty())
+		{
+			const char* home = getenv("HOME");
+			if (home == nullptr)
+			{
+				return nullptr;
+			}
+			s_dir = std::string(home) + "/Library/Application Support";
+		}
+		return s_dir.c_str();
+#endif
+	}
+}
+#endif
+
+#if GX_GO_HAS_LAUNCHER
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <cstring>
 #endif
 
-#if defined(__ANDROID__)
+#if GX_GO_HAS_LAUNCHER
 namespace
 {
 	struct AndroidSession
@@ -40,14 +77,14 @@ namespace
 	// Mirrors SDL3Main.cpp's gamedata_path.txt reader: the Android launcher
 	// (GeneralsOnlineActivity.java) writes this plain "key=value" marker file
 	// straight into getFilesDir() -- the same directory
-	// SDL_GetAndroidInternalStoragePath() resolves to -- there is no JNI
+	// GX_OnlineStorageDir() resolves to -- there is no JNI
 	// plumbing involved on either side, just a shared filesystem convention.
 	bool ReadAndroidSession(AndroidSession& outSession)
 	{
-		const char* internalPath = SDL_GetAndroidInternalStoragePath();
+		const char* internalPath = GX_OnlineStorageDir();
 		if (internalPath == nullptr)
 		{
-			fprintf(stderr, "DEBUG-ONLINE: ReadAndroidSession bail -- SDL_GetAndroidInternalStoragePath() returned null\n");
+			fprintf(stderr, "DEBUG-ONLINE: ReadAndroidSession bail -- GX_OnlineStorageDir() returned null\n");
 			fflush(stderr);
 			return false;
 		}
@@ -107,7 +144,7 @@ void GeneralsOnline_GetDeviceIdentity(std::string& outMachineGuid,
 	outMacAddr.clear();
 	outVolSerial.clear();
 
-#if defined(__ANDROID__)
+#if GX_GO_HAS_LAUNCHER
 	// Read once and keep. This is called from the auth path, which can run
 	// on every session refresh; the marker file only changes at sign-in, and
 	// a sign-in means a fresh process anyway.
@@ -136,12 +173,12 @@ void GeneralsOnline_GetDeviceIdentity(std::string& outMachineGuid,
 #endif
 }
 
-#if defined(__ANDROID__)
+#if GX_GO_HAS_LAUNCHER
 namespace
 {
 	std::string MarkerPath()
 	{
-		const char* internalPath = SDL_GetAndroidInternalStoragePath();
+		const char* internalPath = GX_OnlineStorageDir();
 		return internalPath != nullptr ? std::string(internalPath) + "/generalsonline_session.txt" : std::string();
 	}
 
@@ -150,7 +187,7 @@ namespace
 	// needs no XML unescaping.
 	bool ReadRefreshTokenFromLauncherPrefs(std::string& out)
 	{
-		const char* internalPath = SDL_GetAndroidInternalStoragePath();
+		const char* internalPath = GX_OnlineStorageDir();
 		if (internalPath == nullptr)
 		{
 			return false;
@@ -190,7 +227,7 @@ namespace
 bool GeneralsOnline_ReadStoredRefreshToken(std::string& outRefreshToken)
 {
 	outRefreshToken.clear();
-#if defined(__ANDROID__)
+#if GX_GO_HAS_LAUNCHER
 	AndroidSession session;
 	ReadAndroidSession(session);
 	if (!session.refreshToken.empty())
@@ -206,7 +243,7 @@ bool GeneralsOnline_ReadStoredRefreshToken(std::string& outRefreshToken)
 
 bool GeneralsOnline_StoreRenewedSession(const std::string& sessionToken, const std::string& refreshToken)
 {
-#if defined(__ANDROID__)
+#if GX_GO_HAS_LAUNCHER
 	std::string path = MarkerPath();
 	if (path.empty())
 	{
@@ -260,7 +297,7 @@ bool GeneralsOnline_StoreRenewedSession(const std::string& sessionToken, const s
 
 bool TryStartGeneralsOnline()
 {
-#if defined(__ANDROID__)
+#if GX_GO_HAS_LAUNCHER
 	fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline enter\n");
 	fflush(stderr);
 	AndroidSession session;

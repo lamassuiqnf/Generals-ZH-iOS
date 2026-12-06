@@ -29,6 +29,9 @@
 
 // INCLUDES ///////////////////////////////////////////////////////////////////////////////////////
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+#if defined(__APPLE__)
+#include <TargetConditionals.h>  // GeneralsX @feature iOS launcher 06/12/2026 TARGET_OS_IPHONE below
+#endif
 #include "GXTrace.h"
 
 #include "gamespy/ghttp/ghttp.h"
@@ -512,6 +515,9 @@ static void initLabelVersion()
 	UnicodeString creditText;
 #if defined(__ANDROID__)
 	creditText.translate("GeneralsX for Android - C&C Generals Zero Hour");
+#elif defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	// GeneralsX @feature iOS launcher 06/12/2026
+	creditText.translate("Generals ZH for iOS - by Ahmed Hasanen - t.me/hmdev - ipafire.com");
 #else
 	creditText.translate("GeneralsX - Multiplatform C&C Generals");
 #endif

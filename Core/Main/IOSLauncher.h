@@ -1,0 +1,44 @@
+/*
+**	Command & Conquer Generals Zero Hour(tm)
+**	Copyright 2025 Electronic Arts Inc.
+**
+**	This program is free software: you can redistribute it and/or modify
+**	it under the terms of the GNU General Public License as published by
+**	the Free Software Foundation, either version 3 of the License, or
+**	(at your option) any later version.
+**
+**	This program is distributed in the hope that it will be useful,
+**	but WITHOUT ANY WARRANTY; without even the implied warranty of
+**	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+**	GNU General Public License for more details.
+**
+**	You should have received a copy of the GNU General Public License
+**	along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+// GeneralsX @feature iOS launcher 06/12/2026 (Ahmed Hasanen)
+//
+// Native pre-game launcher for iOS, the counterpart of the Android launcher
+// (SetupActivity / GeneralsOnlineActivity): game-data check, game text language
+// (installed + downloadable community packs), GeneralsOnline sign-in / sign-up,
+// credits. Runs inside SDL_main before any engine subsystem starts and returns
+// only when the player taps Play with valid game data present, so a fresh
+// install without data shows a message instead of crashing in the engine.
+
+#pragma once
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Blocks (pumping the main run loop) until the player taps Play.
+// On return the working directory holds game data and GENERALSX_TEXT_LANGUAGE is set.
+void GX_RunIOSLauncher(void);
+
+// Directory holding generalsonline_session.txt on iOS (Library/Application Support).
+// Shared with GeneralsOnline_AndroidGlue.cpp so launcher and engine agree.
+const char *GX_IOSOnlineStorageDir(void);
+
+#ifdef __cplusplus
+}
+#endif

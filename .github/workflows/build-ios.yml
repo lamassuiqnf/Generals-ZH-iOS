@@ -1,0 +1,161 @@
+name: Build iOS IPA
+
+# Builds the Zero Hour engine for iOS (arm64 device) and packages an unsigned,
+# asset-less .ipa. Sideload it with AltStore / SideStore / Sideloadly, then copy
+# your own Zero Hour game files into the app's folder with the Files app.
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also publish the IPA as a GitHub pre-release"
+        type: boolean
+        default: false
+  push:
+    branches: [ios-go]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VULKAN_SDK_VERSION: "1.4.341.1"
+  VULKAN_SDK_SHA256: "632cbe96c8ed6ed00c6ce25e3a7738c466134f76586e1c51f1419410d7f9042e"
+
+jobs:
+  build-ios:
+    name: iOS arm64 IPA
+    runs-on: macos-15
+    timeout-minutes: 300
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Checkout DXVK fork submodule (only the one the iOS build needs)
+        run: git submodule update --init --recursive --depth 1 references/fbraz3-dxvk || git submodule update --init --recursive references/fbraz3-dxvk
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)" || true
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Install build tools
+        run: |
+          brew update >/dev/null
+          brew install cmake ninja meson pkg-config glslang xcodegen autoconf autoconf-archive automake libtool nasm || true
+          cmake --version | head -1; ninja --version; meson --version; xcodegen --version
+
+      - name: Cache Vulkan SDK
+        id: cache-vulkan
+        uses: actions/cache@v4
+        with:
+          path: ~/VulkanSDK
+          key: vulkansdk-ios-${{ env.VULKAN_SDK_VERSION }}
+
+      - name: Install Vulkan SDK (macOS + iOS components)
+        if: steps.cache-vulkan.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          ZIP=/tmp/vulkansdk.zip
+          curl -fL --retry 3 -o "$ZIP" "https://sdk.lunarg.com/sdk/download/${VULKAN_SDK_VERSION}/mac/vulkansdk-macos-${VULKAN_SDK_VERSION}.zip"
+          echo "${VULKAN_SDK_SHA256}  $ZIP" | shasum -a 256 -c -
+          mkdir -p /tmp/vk && unzip -q "$ZIP" -d /tmp/vk
+          INSTALLER="$(find /tmp/vk -path '*Contents/MacOS/*' -type f | head -1)"
+          "$INSTALLER" --root "$HOME/VulkanSDK/${VULKAN_SDK_VERSION}" --accept-licenses --default-answer \
+            --confirm-command install com.lunarg.vulkan.core com.lunarg.vulkan.ios
+
+      - name: Stage MoltenVK (iOS) and fonts
+        run: |
+          set -euo pipefail
+          ./scripts/build/ios/fetch-moltenvk.sh
+          ./scripts/build/ios/stage-fonts.sh
+
+      - name: Resolve VULKAN_SDK for the ios-vulkan preset
+        run: |
+          set -euo pipefail
+          ROOT="$HOME/VulkanSDK/${VULKAN_SDK_VERSION}"
+          SDK="$ROOT/macOS"; [ -d "$SDK" ] || SDK="$ROOT"
+          # The preset expects $VULKAN_SDK/lib/MoltenVK.xcframework/ios-arm64/libMoltenVK.a.
+          # Depending on SDK layout the iOS slice lives under iOS/ or only in the MoltenVK
+          # release tarball; link whichever exists into the expected place.
+          WANT="$SDK/lib/MoltenVK.xcframework/ios-arm64/libMoltenVK.a"
+          if [ ! -f "$WANT" ]; then
+            CAND="$(find "$ROOT" "$HOME/GeneralsX/MoltenVK" -path '*static/MoltenVK.xcframework/ios-arm64/libMoltenVK.a' 2>/dev/null | head -1 || true)"
+            [ -n "$CAND" ] || CAND="$(find "$ROOT" -path '*MoltenVK.xcframework/ios-arm64/libMoltenVK.a' 2>/dev/null | head -1 || true)"
+            [ -n "$CAND" ] || { echo "No iOS libMoltenVK.a found"; find "$ROOT" -name 'MoltenVK.xcframework' -maxdepth 5; exit 1; }
+            mkdir -p "$SDK/lib/MoltenVK.xcframework/ios-arm64"
+            ln -sf "$CAND" "$WANT"
+            echo "Linked $CAND -> $WANT"
+          fi
+          ls -la "$SDK/include" | head
+          echo "VULKAN_SDK=$SDK" >> "$GITHUB_ENV"
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: vcpkg-arm64-ios-${{ hashFiles('vcpkg.json', 'cmake/triplets/arm64-ios.cmake') }}
+          restore-keys: vcpkg-arm64-ios-
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: "0e54c56a29db185d784a3afeb864b8ca822c1866"
+
+      - name: Configure (ios-vulkan)
+        run: |
+          set -o pipefail
+          cmake --preset ios-vulkan 2>&1 | tee configure.log
+
+      - name: Build z_generals
+        run: |
+          set -o pipefail
+          cmake --build build/ios-vulkan --target z_generals -j"$(sysctl -n hw.ncpu)" 2>&1 | tee build.log
+
+      - name: Package unsigned IPA
+        run: |
+          chmod +x scripts/build/ios/*.sh
+          GX_BUILD_NUMBER="${{ github.run_number }}" ./scripts/build/ios/package-ios-ipa.sh
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeneralsZH-iOS-ipa
+          path: build/ios-ipa/*.ipa
+          if-no-files-found: error
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          path: |
+            configure.log
+            build.log
+            build/ios-vulkan/CMakeFiles/CMakeConfigureLog.yaml
+            build/ios-vulkan/_deps/dxvk-build-macos/meson-logs/*.txt
+          if-no-files-found: ignore
+
+      - name: Publish pre-release
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ios-build-${{ github.run_number }}"
+          gh release create "$TAG" build/ios-ipa/*.ipa --prerelease \
+            --title "Generals ZH iOS build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Sideload with AltStore/SideStore/Sideloadly, then copy your own Zero Hour files into the app via the Files app. No game assets are included."

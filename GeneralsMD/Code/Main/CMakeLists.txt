@@ -198,3 +198,20 @@ if(ANDROID)
         "-Wl,--version-script,${_gx_hide_alloc_map}"
     )
 endif()
+
+# GeneralsX @feature iOS launcher 06/12/2026 (Ahmed Hasanen) Native UIKit pre-game launcher
+# (game-data check, text language + packs, GeneralsOnline sign-in, credits). The project does
+# not enable the OBJCXX language, so compile the .mm with the C++ compiler in Objective-C++
+# mode with ARC, outside the target's precompiled header.
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    target_sources(z_generals PRIVATE
+        ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.mm
+        ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.h
+    )
+    set_source_files_properties(${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.mm PROPERTIES
+        LANGUAGE CXX
+        COMPILE_OPTIONS "-xobjective-c++;-fobjc-arc"
+        SKIP_PRECOMPILE_HEADERS ON)
+    target_include_directories(z_generals PRIVATE ${CMAKE_SOURCE_DIR}/Core/Main)
+    target_link_libraries(z_generals PRIVATE "-framework UIKit" "-framework Foundation")
+endif()

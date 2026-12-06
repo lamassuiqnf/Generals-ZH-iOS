@@ -35,6 +35,9 @@
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+#include "IOSLauncher.h"  // GeneralsX @feature iOS launcher 06/12/2026
+#endif
 // GeneralsX @build Android port 06/07/2026 Shared guard for the touch-first
 // mobile platforms (matches SDL3GameEngine.cpp). Both need SDL's entry-point
 // wrapper, both synthesize mouse events from touch, both pick the internal
@@ -651,6 +654,51 @@ int main(int argc, char* argv[])
 					}
 				}
 			}
+		}
+
+		// GeneralsX @feature iOS asset-less IPA 06/12/2026 (Ahmed Hasanen)
+		// The sideloadable IPA ships no game data (players copy their own Zero Hour files into
+		// Documents with the Files app) but does carry what they cannot be expected to provide:
+		// the Liberation fonts under the Windows face names, dxvk.conf and default Options.ini.
+		// They live in <bundle>/Seed and are copied into Documents once; files the player has
+		// already placed there are never overwritten.
+		if (!usingBundleData && home != nullptr && bundleData[0] != ' ') {
+			std::string seedDir(bundleData);
+			seedDir.replace(seedDir.size() - strlen("/GameData"), strlen("/GameData"), "/Seed");
+			const std::filesystem::path docsPath = std::filesystem::path(home) / "Documents";
+			std::error_code fsError;
+			if (std::filesystem::is_directory(seedDir, fsError)) {
+				for (const auto &entry : std::filesystem::recursive_directory_iterator(seedDir, fsError)) {
+					std::error_code copyError;
+					const std::filesystem::path rel = std::filesystem::relative(entry.path(), seedDir, copyError);
+					const std::filesystem::path dst = docsPath / rel;
+					if (entry.is_directory(copyError)) {
+						std::filesystem::create_directories(dst, copyError);
+					} else if (!std::filesystem::exists(dst, copyError)) {
+						std::filesystem::create_directories(dst.parent_path(), copyError);
+						std::filesystem::copy_file(entry.path(), dst, copyError);
+						if (!copyError) {
+							fprintf(stderr, "INFO: seeded %s
+", rel.string().c_str());
+						}
+					}
+				}
+			}
+			char userDataDir[1024], optionsPath[1024];
+			snprintf(userDataDir, sizeof(userDataDir), "%s/Library/Application Support/GeneralsX/GeneralsZH", home);
+			snprintf(optionsPath, sizeof(optionsPath), "%s/Options.ini", userDataDir);
+			if (access(optionsPath, F_OK) != 0 && access("DefaultOptions.ini", R_OK) == 0) {
+				std::filesystem::create_directories(userDataDir, fsError);
+				std::filesystem::copy_file("DefaultOptions.ini", optionsPath, fsError);
+			}
+		}
+
+		// GeneralsX @feature iOS launcher 06/12/2026 (Ahmed Hasanen)
+		// Native launcher (IOSLauncher.mm): game-data check, game text language + downloadable
+		// packs, GeneralsOnline sign-in / sign-up, credits. Returns only when the player taps Play
+		// with game data present -- a fresh install without data used to crash in engine init.
+		if (!usingBundleData) {
+			GX_RunIOSLauncher();
 		}
 	}
 #endif
