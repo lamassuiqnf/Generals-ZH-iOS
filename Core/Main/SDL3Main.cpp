@@ -662,7 +662,7 @@ int main(int argc, char* argv[])
 		// the Liberation fonts under the Windows face names, dxvk.conf and default Options.ini.
 		// They live in <bundle>/Seed and are copied into Documents once; files the player has
 		// already placed there are never overwritten.
-		if (!usingBundleData && home != nullptr && bundleData[0] != ' ') {
+		if (!usingBundleData && home != nullptr && bundleData[0] != '\0') {
 			std::string seedDir(bundleData);
 			seedDir.replace(seedDir.size() - strlen("/GameData"), strlen("/GameData"), "/Seed");
 			const std::filesystem::path docsPath = std::filesystem::path(home) / "Documents";
@@ -678,8 +678,7 @@ int main(int argc, char* argv[])
 						std::filesystem::create_directories(dst.parent_path(), copyError);
 						std::filesystem::copy_file(entry.path(), dst, copyError);
 						if (!copyError) {
-							fprintf(stderr, "INFO: seeded %s
-", rel.string().c_str());
+							fprintf(stderr, "INFO: seeded %s\n", rel.string().c_str());
 						}
 					}
 				}
