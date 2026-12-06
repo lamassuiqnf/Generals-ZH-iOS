@@ -643,6 +643,44 @@ int main(int argc, char* argv[])
 			} else {
 				fprintf(stderr, "INFO: iOS working directory (Documents): %s\n", docs);
 			}
+
+			// GeneralsX @feature iOS asset-less IPA 06/12/2026
+			// The CI-built IPA ships no game data (bring your own Zero Hour files via
+			// the Files app), but it does carry the runtime files the engine needs and
+			// the user cannot be expected to provide: the Liberation fonts renamed to the
+			// Windows face names, dxvk.conf, and default Options.ini. They live in
+			// <bundle>/Seed and are copied into Documents once; anything the user has
+			// already placed there is never overwritten.
+			if (bundleData[0] != '\0') {
+				std::string seedDir(bundleData);
+				seedDir.replace(seedDir.size() - strlen("/GameData"), strlen("/GameData"), "/Seed");
+				std::error_code fsError;
+				if (std::filesystem::is_directory(seedDir, fsError)) {
+					for (const auto &entry : std::filesystem::recursive_directory_iterator(seedDir, fsError)) {
+						const std::filesystem::path rel = std::filesystem::relative(entry.path(), seedDir, fsError);
+						const std::filesystem::path dst = std::filesystem::path(docs) / rel;
+						std::error_code copyError;
+						if (entry.is_directory(copyError)) {
+							std::filesystem::create_directories(dst, copyError);
+						} else if (!std::filesystem::exists(dst, copyError)) {
+							std::filesystem::create_directories(dst.parent_path(), copyError);
+							std::filesystem::copy_file(entry.path(), dst, copyError);
+							if (!copyError) {
+								fprintf(stderr, "INFO: seeded %s\n", rel.string().c_str());
+							}
+						}
+					}
+				}
+				// Seed Options.ini into the user-data dir (same as the bundled-data path).
+				char userDataDir[1024], optionsPath[1024];
+				snprintf(userDataDir, sizeof(userDataDir),
+				         "%s/Library/Application Support/GeneralsX/GeneralsZH", home);
+				snprintf(optionsPath, sizeof(optionsPath), "%s/Options.ini", userDataDir);
+				if (access(optionsPath, F_OK) != 0 && access("DefaultOptions.ini", R_OK) == 0) {
+					std::filesystem::create_directories(userDataDir, fsError);
+					std::filesystem::copy_file("DefaultOptions.ini", optionsPath, fsError);
+				}
+			}
 		}
 
 		if (home != nullptr) {
@@ -700,6 +738,96 @@ int main(int argc, char* argv[])
 						if (s) fclose(s);
 					}
 				}
+			}
+		}
+
+		// GeneralsX @feature iOS language picker 06/12/2026
+		// Desktop installs pick the language via the registry; on iOS the engine falls
+		// back to auto-detecting the first <Language>ZH.big it finds, so a user who copies
+		// several language packs into Documents had no way to choose. Detect the packs in
+		// the working directory; if more than one is present, ask once with a native
+		// alert (SDL_ShowMessageBox -> UIAlertController) and remember the answer in
+		// Documents/language.txt (delete that file in the Files app to choose again).
+		// The choice reaches the engine through CNC_ZH_LANGUAGE (see registry.cpp getEnvVar).
+		if (getenv("CNC_ZH_LANGUAGE") == nullptr) {
+			static const struct { const char *big; const char *id; const char *label; } kLangs[] = {
+				{ "EnglishZH.big",   "english",   "English"   },
+				{ "GermanZH.big",    "german",    "Deutsch"   },
+				{ "FrenchZH.big",    "french",    "Français"  },
+				{ "SpanishZH.big",   "spanish",   "Español"   },
+				{ "ItalianZH.big",   "italian",   "Italiano"  },
+				{ "BrazilianZH.big", "brazilian", "Português" },
+				{ "PolishZH.big",    "polish",    "Polski"    },
+				{ "KoreanZH.big",    "korean",    "한국어"     },
+				{ "ChineseZH.big",   "chinese",   "中文"       },
+			};
+			const int kLangCount = (int)(sizeof(kLangs) / sizeof(kLangs[0]));
+			int found[sizeof(kLangs) / sizeof(kLangs[0])];
+			int foundCount = 0;
+			for (int i = 0; i < kLangCount; ++i) {
+				if (access(kLangs[i].big, R_OK) == 0) {
+					found[foundCount++] = i;
+				}
+			}
+
+			char langFile[1024] = {0};
+			if (home != nullptr) {
+				snprintf(langFile, sizeof(langFile), "%s/Documents/language.txt", home);
+			}
+
+			const char *chosen = nullptr;
+			// 1) A remembered choice that is still installed wins.
+			if (langFile[0] != '\0') {
+				if (FILE *lf = fopen(langFile, "r")) {
+					char saved[64] = {0};
+					if (fgets(saved, sizeof(saved), lf) != nullptr) {
+						saved[strcspn(saved, "\r\n \t")] = '\0';
+						for (int k = 0; k < foundCount; ++k) {
+							if (strcmp(saved, kLangs[found[k]].id) == 0) {
+								chosen = kLangs[found[k]].id;
+							}
+						}
+					}
+					fclose(lf);
+				}
+			}
+			// 2) Several packs and nothing remembered: ask.
+			if (chosen == nullptr && foundCount > 1) {
+				SDL_MessageBoxButtonData buttons[sizeof(kLangs) / sizeof(kLangs[0])];
+				for (int k = 0; k < foundCount; ++k) {
+					buttons[k].flags = (k == 0) ? SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT : 0;
+					buttons[k].buttonID = k;
+					buttons[k].text = kLangs[found[k]].label;
+				}
+				SDL_MessageBoxData box = {};
+				box.flags = SDL_MESSAGEBOX_INFORMATION;
+				box.window = nullptr;
+				box.title = "Language";
+				box.message = "Choose the game language.\n(Delete language.txt in the Files app to change it later.)";
+				box.numbuttons = foundCount;
+				box.buttons = buttons;
+				int pressed = -1;
+				if (SDL_ShowMessageBox(&box, &pressed) && pressed >= 0 && pressed < foundCount) {
+					chosen = kLangs[found[pressed]].id;
+					if (langFile[0] != '\0') {
+						if (FILE *lf = fopen(langFile, "w")) {
+							fprintf(lf, "%s\n", chosen);
+							fclose(lf);
+						}
+					}
+				} else {
+					fprintf(stderr, "WARNING: language picker failed: %s\n", SDL_GetError());
+				}
+			}
+			// 3) Exactly one pack: use it (same result the engine's auto-detect gives).
+			if (chosen == nullptr && foundCount == 1) {
+				chosen = kLangs[found[0]].id;
+			}
+			if (chosen != nullptr) {
+				setenv("CNC_ZH_LANGUAGE", chosen, 1);
+				fprintf(stderr, "INFO: game language: %s\n", chosen);
+			} else {
+				fprintf(stderr, "WARNING: no <Language>ZH.big found in working directory\n");
 			}
 		}
 	}
