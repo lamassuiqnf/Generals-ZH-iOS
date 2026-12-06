@@ -114,7 +114,7 @@ jobs:
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
         with:
-          vcpkgGitCommitId: "ffc071e0c08432c60c9b64f00334c0227667931b"
+          vcpkgGitCommitId: "0e54c56a29db185d784a3afeb864b8ca822c1866"
 
       - name: Configure (ios-vulkan)
         run: |
