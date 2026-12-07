@@ -1,1546 +1,1513 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%@ app folder (copied with Finder)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ app folder (copied with Finder)"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ app folder (copied with Finder)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ app folder (copied with Finder)"
           }
         }
       }
     },
-    "%@ doesn't look like a valid game archive": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ doesn't look like a valid game archive"
+    "%@ doesn't look like a valid game archive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doesn't look like a valid game archive"
           }
         }
       }
     },
-    "%@ is empty (0 bytes)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ is empty (0 bytes)"
+    "%@ is empty (0 bytes)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is empty (0 bytes)"
           }
         }
       }
     },
-    "%@ is missing expected game data — likely an incomplete copy": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ is missing expected game data — likely an incomplete copy"
+    "%@ is missing expected game data — likely an incomplete copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is missing expected game data — likely an incomplete copy"
           }
         }
       }
     },
-    "%d archives, %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d archives, %@"
+    "%d archives, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d archives, %@"
           }
         }
       }
     },
-    "%d fps": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d fps"
+    "%d fps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d fps"
           }
         }
       }
     },
-    "%d matching lines": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d matching lines"
+    "%d matching lines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d matching lines"
           }
         }
       }
     },
-    "%d of %d game archives downloaded": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%d of %d game archives downloaded"
+    "%d of %d game archives downloaded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d of %d game archives downloaded"
           }
         }
       }
     },
-    "1. Copy the game folder (the one with INIZH.big) to this iPhone: in the Files app, into a folder under On My iPhone.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. Copy the game folder (the one with INIZH.big) to this iPhone: in the Files app, into a folder under On My iPhone."
+    "1. Copy the game folder (the one with INIZH.big) to this iPhone: in the Files app, into a folder under On My iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Copy the game folder (the one with INIZH.big) to this iPhone: in the Files app, into a folder under On My iPhone."
           }
         }
       }
     },
-    "2. Tap Choose game folder and select it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. Tap Choose game folder and select it."
+    "2. Tap Choose game folder and select it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Tap Choose game folder and select it."
           }
         }
       }
     },
-    "3. Tap Play.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3. Tap Play."
+    "3. Tap Play." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Tap Play."
           }
         }
       }
     },
-    "A folder on this iPhone (Files › On My iPhone) is recommended. Folders in iCloud Drive work too, but every file must be downloaded first, and the system may remove downloaded copies to free space.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A folder on this iPhone (Files › On My iPhone) is recommended. Folders in iCloud Drive work too, but every file must be downloaded first, and the system may remove downloaded copies to free space."
+    "A folder on this iPhone (Files › On My iPhone) is recommended. Folders in iCloud Drive work too, but every file must be downloaded first, and the system may remove downloaded copies to free space." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder on this iPhone (Files › On My iPhone) is recommended. Folders in iCloud Drive work too, but every file must be downloaded first, and the system may remove downloaded copies to free space."
           }
         }
       }
     },
-    "A move order for combat units is an attack-move: they fight what they meet on the way. Dozers and harvesters still just move.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A move order for combat units is an attack-move: they fight what they meet on the way. Dozers and harvesters still just move."
+    "A move order for combat units is an attack-move: they fight what they meet on the way. Dozers and harvesters still just move." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A move order for combat units is an attack-move: they fight what they meet on the way. Dozers and harvesters still just move."
           }
         }
       }
     },
-    "A pointer instead of tapping where you want: a connected mouse works as on a PC, and without one your finger moves the cursor like a laptop touchpad.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A pointer instead of tapping where you want: a connected mouse works as on a PC, and without one your finger moves the cursor like a laptop touchpad."
+    "A pointer instead of tapping where you want: a connected mouse works as on a PC, and without one your finger moves the cursor like a laptop touchpad." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pointer instead of tapping where you want: a connected mouse works as on a PC, and without one your finger moves the cursor like a laptop touchpad."
           }
         }
       }
     },
-    "About": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About"
+    "About" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
           }
         }
       }
     },
-    "Above 100% the in-game interface grows: the control bar with the radar grows up from the bottom, and the generals' powers, chat, messages, menus and the main menu's buttons grow from where they sit, each only as far as the screen allows. Below 100% it shrinks, leaving more of the battlefield visible on large screens. Takes effect when you tap Play.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Above 100% the in-game interface grows: the control bar with the radar grows up from the bottom, and the generals' powers, chat, messages, menus and the main menu's buttons grow from where they sit, each only as far as the screen allows. Below 100% it shrinks, leaving more of the battlefield visible on large screens. Takes effect when you tap Play."
+    "Above 100% the in-game interface grows: the control bar with the radar grows up from the bottom, and the generals' powers, chat, messages, menus and the main menu's buttons grow from where they sit, each only as far as the screen allows. Below 100% it shrinks, leaving more of the battlefield visible on large screens. Takes effect when you tap Play." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above 100% the in-game interface grows: the control bar with the radar grows up from the bottom, and the generals' powers, chat, messages, menus and the main menu's buttons grow from where they sit, each only as far as the screen allows. Below 100% it shrinks, leaving more of the battlefield visible on large screens. Takes effect when you tap Play."
           }
         }
       }
     },
-    "Additional terms (GPL section 7): no trademark or publicity rights are granted. This license does not give you any right, title or interest in \"Command & Conquer\" or any other Electronic Arts trademark, and this program claims no affiliation with Electronic Arts Inc. Modified versions must be marked as such and not identified as the original program. The program is provided \"as is\", with all faults and without warranty of any kind; your use is at your sole risk.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Additional terms (GPL section 7): no trademark or publicity rights are granted. This license does not give you any right, title or interest in \"Command & Conquer\" or any other Electronic Arts trademark, and this program claims no affiliation with Electronic Arts Inc. Modified versions must be marked as such and not identified as the original program. The program is provided \"as is\", with all faults and without warranty of any kind; your use is at your sole risk."
+    "Additional terms (GPL section 7): no trademark or publicity rights are granted. This license does not give you any right, title or interest in \"Command & Conquer\" or any other Electronic Arts trademark, and this program claims no affiliation with Electronic Arts Inc. Modified versions must be marked as such and not identified as the original program. The program is provided \"as is\", with all faults and without warranty of any kind; your use is at your sole risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additional terms (GPL section 7): no trademark or publicity rights are granted. This license does not give you any right, title or interest in \"Command & Conquer\" or any other Electronic Arts trademark, and this program claims no affiliation with Electronic Arts Inc. Modified versions must be marked as such and not identified as the original program. The program is provided \"as is\", with all faults and without warranty of any kind; your use is at your sole risk."
           }
         }
       }
     },
-    "Allow higher camera": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow higher camera"
+    "Allow higher camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow higher camera"
           }
         }
       }
     },
-    "App": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App"
+    "App" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
           }
         }
       }
     },
-    "Army buttons": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Army buttons"
+    "Army buttons" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Army buttons"
           }
         }
       }
     },
-    "As in the original game: a move order just moves, the army column opens with the control groups only, and tapping the minimap with units selected sends them there.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As in the original game: a move order just moves, the army column opens with the control groups only, and tapping the minimap with units selected sends them there."
+    "As in the original game: a move order just moves, the army column opens with the control groups only, and tapping the minimap with units selected sends them there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As in the original game: a move order just moves, the army column opens with the control groups only, and tapping the minimap with units selected sends them there."
           }
         }
       }
     },
-    "Attack on the move": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Attack on the move"
+    "Attack on the move" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attack on the move"
           }
         }
       }
     },
-    "Audio log": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio log"
+    "Audio log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio log"
           }
         }
       }
     },
-    "Base Generals game data missing: %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Base Generals game data missing: %@"
+    "Base Generals game data missing: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Generals game data missing: %@"
           }
         }
       }
     },
-    "Cancel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel"
+    "Cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
           }
         }
       }
     },
-    "Change…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Change…"
+    "Change…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change…"
           }
         }
       }
     },
-    "Check again": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check again"
+    "Check again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
           }
         }
       }
     },
-    "Checking game data…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking game data…"
+    "Checking game data…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking game data…"
           }
         }
       }
     },
-    "Checking the game folder…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking the game folder…"
+    "Checking the game folder…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the game folder…"
           }
         }
       }
     },
-    "Choose game folder…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose game folder…"
+    "Choose game folder…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose game folder…"
           }
         }
       }
     },
-    "Choose your game folder below to play.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose your game folder below to play."
+    "Choose your game folder below to play." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your game folder below to play."
           }
         }
       }
     },
-    "Classic": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classic"
+    "Classic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classic"
           }
         }
       }
     },
-    "Clear both logs?": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear both logs?"
+    "Clear both logs?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear both logs?"
           }
         }
       }
     },
-    "Clear logs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear logs"
+    "Clear logs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear logs"
           }
         }
       }
     },
-    "Collect logs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collect logs"
+    "Collect logs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collect logs"
           }
         }
       }
     },
-    "Combat units attack on the move, the army column opens with the army buttons too, and the minimap moves the camera.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combat units attack on the move, the army column opens with the army buttons too, and the minimap moves the camera."
+    "Combat units attack on the move, the army column opens with the army buttons too, and the minimap moves the camera." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combat units attack on the move, the army column opens with the army buttons too, and the minimap moves the camera."
           }
         }
       }
     },
-    "Control scheme": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Control scheme"
+    "Control scheme" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control scheme"
           }
         }
       }
     },
-    "Could not save the setting": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not save the setting"
+    "Could not save the setting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save the setting"
           }
         }
       }
     },
-    "Credits": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Credits"
+    "Credits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credits"
           }
         }
       }
     },
-    "Cursor size": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursor size"
+    "Cursor size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursor size"
           }
         }
       }
     },
-    "Custom": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Custom"
+    "Custom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
           }
         }
       }
     },
-    "Device name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Device name"
+    "Device name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device name"
           }
         }
       }
     },
-    "Diagnostics": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diagnostics"
+    "Diagnostics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics"
           }
         }
       }
     },
-    "Draws the touch layer's state over the game: the current gesture, your finger, the pointer and the camera scroll anchor.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Draws the touch layer's state over the game: the current gesture, your finger, the pointer and the camera scroll anchor."
+    "Draws the touch layer's state over the game: the current gesture, your finger, the pointer and the camera scroll anchor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws the touch layer's state over the game: the current gesture, your finger, the pointer and the camera scroll anchor."
           }
         }
       }
     },
-    "EA logos, the intro and other movies before the menu are skipped; the game goes straight to loading.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EA logos, the intro and other movies before the menu are skipped; the game goes straight to loading."
+    "EA logos, the intro and other movies before the menu are skipped; the game goes straight to loading." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EA logos, the intro and other movies before the menu are skipped; the game goes straight to loading."
           }
         }
       }
     },
-    "Electronic Arts (GPL source release) · TheSuperHackers · Fighter19 · fbraz3/GeneralsX · ammaarreshi · MYSOREZ (Android port) · realkot": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Electronic Arts (GPL source release) · TheSuperHackers · Fighter19 · fbraz3/GeneralsX · ammaarreshi · MYSOREZ (Android port) · realkot"
+    "English text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English text"
           }
         }
       }
     },
-    "English text": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "English text"
+    "External drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "External drive"
           }
         }
       }
     },
-    "External drive": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "External drive"
+    "External drive “%@”" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "External drive “%@”"
           }
         }
       }
     },
-    "External drive “%@”": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "External drive “%@”"
+    "Files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
           }
         }
       }
     },
-    "Files": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Files"
+    "Forget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget"
           }
         }
       }
     },
-    "Forget": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forget"
+    "Forget this game folder?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget this game folder?"
           }
         }
       }
     },
-    "Forget this game folder?": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forget this game folder?"
+    "Frame Rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame Rate"
           }
         }
       }
     },
-    "Frame Rate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Frame Rate"
+    "From a computer: connect the iPhone, open it in Finder (or the Apple Devices app on Windows), and drag the game folder onto %@ in its Files tab. The launcher finds it there on its own." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a computer: connect the iPhone, open it in Finder (or the Apple Devices app on Windows), and drag the game folder onto %@ in its Files tab. The launcher finds it there on its own."
           }
         }
       }
     },
-    "From a computer: connect the iPhone, open it in Finder (or the Apple Devices app on Windows), and drag the game folder onto %@ in its Files tab. The launcher finds it there on its own.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From a computer: connect the iPhone, open it in Finder (or the Apple Devices app on Windows), and drag the game folder onto %@ in its Files tab. The launcher finds it there on its own."
+    "GNU General Public License v3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GNU General Public License v3"
           }
         }
       }
     },
-    "GNU General Public License v3": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GNU General Public License v3"
+    "Game data OK" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game data OK"
           }
         }
       }
     },
-    "Game data OK": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Game data OK"
+    "Game data has problems" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game data has problems"
           }
         }
       }
     },
-    "Game data has problems": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Game data has problems"
+    "Game folder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game folder"
           }
         }
       }
     },
-    "Game folder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Game folder"
+    "Game sound plays even when the Ring/Silent switch is set to silent. Turn off to follow the switch. Other apps' audio keeps playing either way." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game sound plays even when the Ring/Silent switch is set to silent. Turn off to follow the switch. Other apps' audio keeps playing either way."
           }
         }
       }
     },
-    "Game sound plays even when the Ring/Silent switch is set to silent. Turn off to follow the switch. Other apps' audio keeps playing either way.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Game sound plays even when the Ring/Silent switch is set to silent. Turn off to follow the switch. Other apps' audio keeps playing either way."
+    "Help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
           }
         }
       }
     },
-    "Help": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Help"
+    "Home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
           }
         }
       }
     },
-    "Home": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Home"
+    "How to play" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to play"
           }
         }
       }
     },
-    "How to play": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How to play"
+    "Interface" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface"
           }
         }
       }
     },
-    "Interface": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interface"
+    "Interface Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface Size"
           }
         }
       }
     },
-    "Interface Size": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interface Size"
+    "It may have been moved, renamed or deleted, or the drive is not connected. Choose it again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may have been moved, renamed or deleted, or the drive is not connected. Choose it again."
           }
         }
       }
     },
-    "It may have been moved, renamed or deleted, or the drive is not connected. Choose it again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It may have been moved, renamed or deleted, or the drive is not connected. Choose it again."
+    "Last session" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last session"
           }
         }
       }
     },
-    "Last session": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last session"
+    "License" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "License"
           }
         }
       }
     },
-    "License": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "License"
+    "Log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log"
           }
         }
       }
     },
-    "Log": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Log"
+    "Logs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logs"
           }
         }
       }
     },
-    "Logs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logs"
+    "Menu Text Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Text Size"
           }
         }
       }
     },
-    "Menu Text Size": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu Text Size"
+    "Minimap moves camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimap moves camera"
           }
         }
       }
     },
-    "Minimap moves camera": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minimap moves camera"
+    "More" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
           }
         }
       }
     },
-    "More": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More"
+    "Mouse and touchpad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouse and touchpad"
           }
         }
       }
     },
-    "Mouse and touchpad": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mouse and touchpad"
+    "Neither INIZH.big nor INI.big is in this folder: it is not a Zero Hour folder." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neither INIZH.big nor INI.big is in this folder: it is not a Zero Hour folder."
           }
         }
       }
     },
-    "Neither INIZH.big nor INI.big is in this folder: it is not a Zero Hour folder.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neither INIZH.big nor INI.big is in this folder: it is not a Zero Hour folder."
+    "No Zero Hour game folder was found in “%@”. Pick the folder that contains INIZH.big (or the one right above it)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Zero Hour game folder was found in “%@”. Pick the folder that contains INIZH.big (or the one right above it)."
           }
         }
       }
     },
-    "No Zero Hour game folder was found in “%@”. Pick the folder that contains INIZH.big (or the one right above it).": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No Zero Hour game folder was found in “%@”. Pick the folder that contains INIZH.big (or the one right above it)."
+    "No log yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No log yet"
           }
         }
       }
     },
-    "No log yet": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No log yet"
+    "No matching lines." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching lines."
           }
         }
       }
     },
-    "No matching lines.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No matching lines."
+    "Not a game folder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a game folder"
           }
         }
       }
     },
-    "Not a game folder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not a game folder"
+    "OK" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
     },
-    "OK": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+    "On My iPhone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On My iPhone"
           }
         }
       }
     },
-    "On My iPhone": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On My iPhone"
+    "One short line per second showing where frame time goes. Safe to leave on for a whole session; turn this on for FPS or slowdown reports." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One short line per second showing where frame time goes. Safe to leave on for a whole session; turn this on for FPS or slowdown reports."
           }
         }
       }
     },
-    "One short line per second showing where frame time goes. Safe to leave on for a whole session; turn this on for FPS or slowdown reports.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One short line per second showing where frame time goes. Safe to leave on for a whole session; turn this on for FPS or slowdown reports."
+    "Options" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
           }
         }
       }
     },
-    "Options": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Options"
+    "Performance summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance summary"
           }
         }
       }
     },
-    "Performance summary": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Performance summary"
+    "Play" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
           }
         }
       }
     },
-    "Play": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play"
+    "Play anyway" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play anyway"
           }
         }
       }
     },
-    "Play anyway": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play anyway"
+    "Play becomes available once iCloud Drive has downloaded the game." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play becomes available once iCloud Drive has downloaded the game."
           }
         }
       }
     },
-    "Play becomes available once iCloud Drive has downloaded the game.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play becomes available once iCloud Drive has downloaded the game."
+    "Play sound in silent mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play sound in silent mode"
           }
         }
       }
     },
-    "Play sound in silent mode": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play sound in silent mode"
+    "Player Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Player Name"
           }
         }
       }
     },
-    "Player Name": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Player Name"
+    "Previous session" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous session"
           }
         }
       }
     },
-    "Previous session": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Previous session"
+    "Records what the sound system is doing: music and speech buffers, movie audio, every sound that starts or stops." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records what the sound system is doing: music and speech buffers, movie audio, every sound that starts or stops."
           }
         }
       }
     },
-    "Records what the sound system is doing: music and speech buffers, movie audio, every sound that starts or stops.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Records what the sound system is doing: music and speech buffers, movie audio, every sound that starts or stops."
+    "Reload" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload"
           }
         }
       }
     },
-    "Reload": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reload"
+    "Reset to 100%" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to 100%"
           }
         }
       }
     },
-    "Reset to 100%": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset to 100%"
+    "Reset to the game's default (70%)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to the game's default (70%)"
           }
         }
       }
     },
-    "Reset to the game's default (70%)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset to the game's default (70%)"
+    "Scales most menu button and label text for the screen resolution. 70 is the game's own default; higher values make menu text bigger. Takes effect the next time the app starts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scales most menu button and label text for the screen resolution. 70 is the game's own default; higher values make menu text bigger. Takes effect the next time the app starts."
           }
         }
       }
     },
-    "Scales most menu button and label text for the screen resolution. 70 is the game's own default; higher values make menu text bigger. Takes effect the next time the app starts.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scales most menu button and label text for the screen resolution. 70 is the game's own default; higher values make menu text bigger. Takes effect the next time the app starts."
+    "Search log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search log"
           }
         }
       }
     },
-    "Search log": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search log"
+    "Settings folder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings folder"
           }
         }
       }
     },
-    "Settings folder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings folder"
+    "Share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
           }
         }
       }
     },
-    "Share": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
+    "Skip intro movies" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip intro movies"
           }
         }
       }
     },
-    "Skip intro movies": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skip intro movies"
+    "TODO: Drag to draw a selection box" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODO: Drag to draw a selection box"
           }
         }
       }
     },
-    "Source code": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source code"
+    "TODO: Long-press for the context action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODO: Long-press for the context action"
           }
         }
       }
     },
-    "TODO: Drag to draw a selection box": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TODO: Drag to draw a selection box"
+    "TODO: Tap to select a unit or building" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODO: Tap to select a unit or building"
           }
         }
       }
     },
-    "TODO: Long-press for the context action": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TODO: Long-press for the context action"
+    "TODO: Two fingers to scroll the map, pinch to zoom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODO: Two fingers to scroll the map, pinch to zoom"
           }
         }
       }
     },
-    "TODO: Tap to select a unit or building": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TODO: Tap to select a unit or building"
+    "Tactical" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tactical"
           }
         }
       }
     },
-    "TODO: Two fingers to scroll the map, pinch to zoom": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TODO: Two fingers to scroll the map, pinch to zoom"
+    "Takes effect when you tap Play. Works in skirmish, the campaign and LAN games alike: only how your orders are given changes, not the game's rules." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes effect when you tap Play. Works in skirmish, the campaign and LAN games alike: only how your orders are given changes, not the game's rules."
           }
         }
       }
     },
-    "Tactical": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tactical"
+    "Tapping the minimap jumps the camera there even with units selected, and dragging on the minimap moves the camera with your finger. An armed ability or attack-move still targets through the minimap." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping the minimap jumps the camera there even with units selected, and dragging on the minimap moves the camera with your finger. An armed ability or attack-move still targets through the minimap."
           }
         }
       }
     },
-    "Takes effect when you tap Play. Works in skirmish, the campaign and LAN games alike: only how your orders are given changes, not the game's rules.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Takes effect when you tap Play. Works in skirmish, the campaign and LAN games alike: only how your orders are given changes, not the game's rules."
+    "The army column opens with the buttons that select every combat unit on screen or on the whole map, planes, helicopters or ground forces." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The army column opens with the buttons that select every combat unit on screen or on the whole map, planes, helicopters or ground forces."
           }
         }
       }
     },
-    "Tapping the minimap jumps the camera there even with units selected, and dragging on the minimap moves the camera with your finger. An armed ability or attack-move still targets through the minimap.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tapping the minimap jumps the camera there even with units selected, and dragging on the minimap moves the camera with your finger. An armed ability or attack-move still targets through the minimap."
+    "The camera zooms out up to four times further than the map allows." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera zooms out up to four times further than the map allows."
           }
         }
       }
     },
-    "The army column opens with the buttons that select every combat unit on screen or on the whole map, planes, helicopters or ground forces.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The army column opens with the buttons that select every combat unit on screen or on the whole map, planes, helicopters or ground forces."
+    "The chosen game folder cannot be opened. Choose it again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chosen game folder cannot be opened. Choose it again."
           }
         }
       }
     },
-    "The camera zooms out up to four times further than the map allows.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The camera zooms out up to four times further than the map allows."
+    "The folder and its files stay where they are; the app just stops using it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder and its files stay where they are; the app just stops using it."
           }
         }
       }
     },
-    "The chosen game folder cannot be opened. Choose it again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The chosen game folder cannot be opened. Choose it again."
+    "The folder cannot be opened" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder cannot be opened"
           }
         }
       }
     },
-    "The complete corresponding source code of this app is available at the address above.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The complete corresponding source code of this app is available at the address above."
+    "The game can only start once every archive is on this iPhone. Keep the app open, or move the folder to On My iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game can only start once every archive is on this iPhone. Keep the app open, or move the folder to On My iPhone."
           }
         }
       }
     },
-    "The folder and its files stay where they are; the app just stops using it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The folder and its files stay where they are; the app just stops using it."
+    "The game data (the .big archives) is not included: it comes from your own copy of Zero Hour. Copy the game folder to Files › On My iPhone and choose it on Home." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game data (the .big archives) is not included: it comes from your own copy of Zero Hour. Copy the game folder to Files › On My iPhone and choose it on Home."
           }
         }
       }
     },
-    "The folder cannot be opened": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The folder cannot be opened"
+    "The game data folder is missing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game data folder is missing."
           }
         }
       }
     },
-    "The game can only start once every archive is on this iPhone. Keep the app open, or move the folder to On My iPhone.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The game can only start once every archive is on this iPhone. Keep the app open, or move the folder to On My iPhone."
+    "The game itself always runs at 60 updates a second. 120 makes scrolling and animation smoother on ProMotion screens and uses more battery." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game itself always runs at 60 updates a second. 120 makes scrolling and animation smoother on ProMotion screens and uses more battery."
           }
         }
       }
     },
-    "The game data (the .big archives) is not included: it comes from your own copy of Zero Hour. Copy the game folder to Files › On My iPhone and choose it on Home.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The game data (the .big archives) is not included: it comes from your own copy of Zero Hour. Copy the game folder to Files › On My iPhone and choose it on Home."
+    "The game may fail to start or show missing textures. See Home > Game folder for details." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game may fail to start or show missing textures. See Home > Game folder for details."
           }
         }
       }
     },
-    "The game data folder is missing.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The game data folder is missing."
+    "The game writes its log while it runs. Play once, then come back here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game writes its log while it runs. Play once, then come back here."
           }
         }
       }
     },
-    "The game itself always runs at 60 updates a second. 120 makes scrolling and animation smoother on ProMotion screens and uses more battery.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The game itself always runs at 60 updates a second. 120 makes scrolling and animation smoother on ProMotion screens and uses more battery."
+    "The game's log from the last session and the one before it. Share it with a bug report." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game's log from the last session and the one before it. Share it with a bug report."
           }
         }
       }
     },
-    "The game may fail to start or show missing textures. See Home > Game folder for details.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The game may fail to start or show missing textures. See Home > Game folder for details."
+    "These turn on extra logging for bug reports. Leave them all off for normal play: they can slow the game down or produce large logs. If someone asks you to turn one on, enable it, reproduce the problem, then share the log." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These turn on extra logging for bug reports. Leave them all off for normal play: they can slow the game down or produce large logs. If someone asks you to turn one on, enable it, reproduce the problem, then share the log."
           }
         }
       }
     },
-    "The game writes its log while it runs. Play once, then come back here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The game writes its log while it runs. Play once, then come back here."
+    "This app does not include the game data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app does not include the game data"
           }
         }
       }
     },
-    "The game's log from the last session and the one before it. Share it with a bug report.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The game's log from the last session and the one before it. Share it with a bug report."
+    "This folder is read-only, so the port's files could not be copied into it. The game uses the app's own fonts and settings instead, but its interface fixes (Window layouts) will be missing. Move the folder to On My iPhone to fix this." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is read-only, so the port's files could not be copied into it. The game uses the app's own fonts and settings instead, but its interface fixes (Window layouts) will be missing. Move the folder to On My iPhone to fix this."
           }
         }
       }
     },
-    "These turn on extra logging for bug reports. Leave them all off for normal play: they can slow the game down or produce large logs. If someone asks you to turn one on, enable it, reproduce the problem, then share the log.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These turn on extra logging for bug reports. Leave them all off for normal play: they can slow the game down or produce large logs. If someone asks you to turn one on, enable it, reproduce the problem, then share the log."
+    "This is a modified version of the Command & Conquer Generals: Zero Hour source code that Electronic Arts released under the GNU GPL v3. It is not the original program, and it is not made, endorsed or supported by Electronic Arts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a modified version of the Command & Conquer Generals: Zero Hour source code that Electronic Arts released under the GNU GPL v3. It is not the original program, and it is not made, endorsed or supported by Electronic Arts."
           }
         }
       }
     },
-    "This app does not include the game data": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This app does not include the game data"
+    "This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
           }
         }
       }
     },
-    "This folder is read-only, so the port's files could not be copied into it. The game uses the app's own fonts and settings instead, but its interface fixes (Window layouts) will be missing. Move the folder to On My iPhone to fix this.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This folder is read-only, so the port's files could not be copied into it. The game uses the app's own fonts and settings instead, but its interface fixes (Window layouts) will be missing. Move the folder to On My iPhone to fix this."
+    "Tools" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
           }
         }
       }
     },
-    "This is a modified version of the Command & Conquer Generals: Zero Hour source code that Electronic Arts released under the GNU GPL v3. It is not the original program, and it is not made, endorsed or supported by Electronic Arts.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is a modified version of the Command & Conquer Generals: Zero Hour source code that Electronic Arts released under the GNU GPL v3. It is not the original program, and it is not made, endorsed or supported by Electronic Arts."
+    "Touch input overlay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch input overlay"
           }
         }
       }
     },
-    "This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    "Touchpad: move a finger to move the cursor. Tap = left click, two taps = double click, two-finger tap = right click, two fingers = scroll the map, pinch = zoom. Takes effect when you tap Play." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchpad: move a finger to move the cursor. Tap = left click, two taps = double click, two-finger tap = right click, two fingers = scroll the map, pinch = zoom. Takes effect when you tap Play."
           }
         }
       }
     },
-    "Tools": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tools"
+    "Using the game data bundled with this developer build" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using the game data bundled with this developer build"
           }
         }
       }
     },
-    "Touch input overlay": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touch input overlay"
+    "Verbose trace log" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbose trace log"
           }
         }
       }
     },
-    "Touchpad: move a finger to move the cursor. Tap = left click, two taps = double click, two-finger tap = right click, two fingers = scroll the map, pinch = zoom. Takes effect when you tap Play.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchpad: move a finger to move the cursor. Tap = left click, two taps = double click, two-finger tap = right click, two fingers = scroll the map, pinch = zoom. Takes effect when you tap Play."
+    "Version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
           }
         }
       }
     },
-    "Using the game data bundled with this developer build": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Using the game data bundled with this developer build"
+    "Very detailed internal logging (UI, fonts, INI files) for chasing a specific hang or bug. Can grow to a huge log over a long session." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very detailed internal logging (UI, fonts, INI files) for chasing a specific hang or bug. Can grow to a huge log over a long session."
           }
         }
       }
     },
-    "Verbose trace log": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbose trace log"
+    "View logs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View logs"
           }
         }
       }
     },
-    "Version": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
+    "Waiting for iCloud Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for iCloud Drive"
           }
         }
       }
     },
-    "Very detailed internal logging (UI, fonts, INI files) for chasing a specific hang or bug. Can grow to a huge log over a long session.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Very detailed internal logging (UI, fonts, INI files) for chasing a specific hang or bug. Can grow to a huge log over a long session."
+    "Write the game's log to the device. Turn off to keep nothing in the background; the logs stay off until you turn this back on. Needed for bug reports." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write the game's log to the device. Turn off to keep nothing in the background; the logs stay off until you turn this back on. Needed for bug reports."
           }
         }
       }
     },
-    "View logs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View logs"
+    "You need your own copy of Command & Conquer Generals: Zero Hour, for example from Steam or EA App on a PC." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need your own copy of Command & Conquer Generals: Zero Hour, for example from Steam or EA App on a PC."
           }
         }
       }
     },
-    "Waiting for iCloud Drive": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for iCloud Drive"
+    "Your name in skirmish and LAN games. Up to 12 characters; empty uses the device name." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your name in skirmish and LAN games. Up to 12 characters; empty uses the device name."
           }
         }
       }
     },
-    "Write the game's log to the device. Turn off to keep nothing in the background; the logs stay off until you turn this back on. Needed for bug reports.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Write the game's log to the device. Turn off to keep nothing in the background; the logs stay off until you turn this back on. Needed for bug reports."
+    "Your own mix of the switches below." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own mix of the switches below."
           }
         }
       }
     },
-    "You need your own copy of Command & Conquer Generals: Zero Hour, for example from Steam or EA App on a PC.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You need your own copy of Command & Conquer Generals: Zero Hour, for example from Steam or EA App on a PC."
+    "ago" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ago"
           }
         }
       }
     },
-    "Your name in skirmish and LAN games. Up to 12 characters; empty uses the device name.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your name in skirmish and LAN games. Up to 12 characters; empty uses the device name."
+    "iCloud Drive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive"
           }
         }
       }
     },
-    "Your own mix of the switches below.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your own mix of the switches below."
-          }
-        }
-      }
-    },
-    "ago": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ago"
-          }
-        }
-      }
-    },
-    "iCloud Drive": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud Drive"
-          }
-        }
-      }
-    },
-    "middle shortened": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "middle shortened"
+    "middle shortened" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "middle shortened"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

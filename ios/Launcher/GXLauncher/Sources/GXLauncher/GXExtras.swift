@@ -365,7 +365,7 @@ struct CommunityPatchSection: View {
             Section {
                 Toggle(isOn: Binding(get: { model.communityPatch }, set: { model.setCommunityPatch($0) })) {
                     SettingLabel(title: L("Use Community Patch 2 (recommended)"),
-                                 detail: L("Bug fixes and balance improvements by TheSuperHackers. GeneralsOnline players use the same patch, so keep it on for online play. Turn it off to play the original 1.04 data (for example with mods)."))
+                                 detail: L("Bug fixes and balance improvements. GeneralsOnline players use the same patch, so keep it on for online play. Turn it off to play the original 1.04 data (for example with mods)."))
                 }
             } header: {
                 Text(L("Community Patch 2"))

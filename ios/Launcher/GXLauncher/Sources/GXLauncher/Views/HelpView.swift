@@ -24,7 +24,6 @@
 import SwiftUI
 
 struct HelpView: View {
-    static let sourceURL = URL(string: "https://github.com/lamassuiqnf/Generals-ZH-iOS")!
     static let gplURL = URL(string: "https://www.gnu.org/licenses/gpl-3.0.html")!
 
     var body: some View {
@@ -61,17 +60,7 @@ struct HelpView: View {
             }
 
             Section {
-                Link(destination: Self.sourceURL) {
-                    Label(Self.sourceURL.absoluteString, systemImage: "chevron.left.forwardslash.chevron.right")
-                }
-            } header: {
-                Text(L("Source code"))
-            } footer: {
-                Text(L("The complete corresponding source code of this app is available at the address above."))
-            }
-
-            Section {
-                Text(L("Electronic Arts (GPL source release) · TheSuperHackers (Community Patch 2) · GeneralsOnline (playgenerals.online)"))
+                Text(L("Electronic Arts (GPL source release) · GeneralsOnline (playgenerals.online)"))
                     .font(.footnote)
             } header: {
                 Text(L("Credits"))
