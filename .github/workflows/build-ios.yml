@@ -135,7 +135,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GeneralsZH-iOS-ipa
-          path: build/ios-ipa/*.ipa
+          path: |
+            build/ios-ipa/*.ipa
+            scripts/build/ios/Add-GameData-To-IPA.ps1
           if-no-files-found: error
 
       - name: Upload logs

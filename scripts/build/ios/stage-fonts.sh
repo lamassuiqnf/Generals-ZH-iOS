@@ -11,6 +11,21 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
 
 mkdir -p "${DEST}"
+# Language-pack fallback faces (Noto, SIL OFL): Arabic + Persian, Chinese + Korean,
+# wide Latin/Cyrillic/Greek. render2dsentence.cpp loads them by these names.
+NOTO_RAW="https://raw.githubusercontent.com"
+stage_noto() {
+    local name="$1" url="$2"
+    [[ -s "${DEST}/${name}" ]] && return 0
+    echo "==> Downloading ${name}"
+    curl -gfL --retry 3 -o "${DEST}/${name}.part" "${url}"
+    mv "${DEST}/${name}.part" "${DEST}/${name}"
+}
+stage_noto fallback-arabic.ttf "${NOTO_RAW}/google/fonts/main/ofl/notosansarabic/NotoSansArabic%5Bwdth,wght%5D.ttf"
+stage_noto fallback-naskh.ttf  "${NOTO_RAW}/google/fonts/main/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf"
+stage_noto fallback-cjk.otf    "${NOTO_RAW}/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf"
+stage_noto fallback-latin.ttf  "${NOTO_RAW}/google/fonts/main/ofl/notosans/NotoSans%5Bwdth,wght%5D.ttf"
+
 if [[ -f "${DEST}/arial.ttf" && -f "${DEST}/arialbold.ttf" && -f "${DEST}/couriernew.ttf" && -f "${DEST}/timesnewroman.ttf" ]]; then
     echo "Fonts already staged at ${DEST}"
     exit 0

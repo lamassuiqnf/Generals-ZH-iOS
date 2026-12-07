@@ -34,6 +34,9 @@
  * Functions:                                                                                  *
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
 #include "render2dsentence.h"
 #include "surfaceclass.h"
 #include "texture.h"
@@ -3142,6 +3145,37 @@ FontCharsClass::Load_Freetype_Fallback_Faces (void)
 			add_face( file.path, file.face_index );
 		}
 	}
+
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	// GeneralsX @feature iOS language packs 07/12/2026 (Ahmed Hasanen)
+	// iOS has no readable system font folder, so the IPA carries its own fallback faces
+	// (Noto, SIL OFL) for the scripts the language packs use: Arabic + Persian, Chinese +
+	// Korean (CJK SC carries Hangul and kana too) and a wide Latin/Cyrillic/Greek face.
+	// They are looked up in the game folder's fonts/ first, then in the bundle's own
+	// Seed/fonts (GENERALSX_BUNDLED_FONTS_DIR) so they work with built-in game data as well.
+	{
+		static const char *kIOSFallbackNames[] = {
+			"fallback-arabic.ttf",
+			"fallback-naskh.ttf",
+			"fallback-cjk.otf",
+			"fallback-latin.ttf",
+		};
+		const char *roots[2] = { "fonts", getenv( "GENERALSX_BUNDLED_FONTS_DIR" ) };
+		for ( const char *name : kIOSFallbackNames ) {
+			for ( const char *root : roots ) {
+				if ( root == nullptr || root[0] == '\0' ) {
+					continue;
+				}
+				char candidate[1024];
+				snprintf( candidate, sizeof(candidate), "%s/%s", root, name );
+				if ( access( candidate, R_OK ) == 0 ) {
+					add_face( candidate, 0 );
+					break;
+				}
+			}
+		}
+	}
+#endif
 
 #if defined(__ANDROID__)
 	for ( const FallbackFontFile &file : kSystemFallbackFiles ) {

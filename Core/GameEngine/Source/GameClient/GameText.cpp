@@ -430,6 +430,15 @@ void GameTextManager::init()
 	else
 		strFile = g_strFile;
 
+	// GeneralsX @feature iOS language packs 07/12/2026 (Ahmed Hasanen) The iOS launcher picks
+	// packs that ship inside the (read-only) app bundle, outside the game folder, so it names
+	// the exact file. Unset everywhere else.
+	{
+		const char *packFile = getenv("GENERALSX_TEXT_FILE");
+		if (packFile != nullptr && packFile[0] != '\0')
+			strFile = packFile;
+	}
+
 	Int format;
 
 	// GeneralsX @bugfix BenderAI 16/02/2026 - Debug CSF init

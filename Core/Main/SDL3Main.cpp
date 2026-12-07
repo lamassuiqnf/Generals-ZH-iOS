@@ -37,6 +37,7 @@
 #endif
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 #include "IOSLauncher.h"  // GeneralsX @feature iOS launcher 06/12/2026
+#include <strings.h>      // strcasecmp (built-in GameData check)
 #endif
 // GeneralsX @build Android port 06/07/2026 Shared guard for the touch-first
 // mobile platforms (matches SDL3GameEngine.cpp). Both need SDL's entry-point
@@ -615,8 +616,21 @@ int main(int argc, char* argv[])
 			}
 		}
 
+		// GeneralsX @feature iOS built-in game data 07/12/2026 (Ahmed Hasanen)
+		// The IPA always ships an (empty) GameData folder; players may put their Zero Hour files
+		// into it before installing. It is used only once it actually holds the game, otherwise
+		// the data comes from Documents (Files app) as before.
+		auto dirHasFile = [](const char *dir, const char *name) {
+			std::error_code ec;
+			for (const auto &entry : std::filesystem::directory_iterator(dir, ec)) {
+				if (strcasecmp(entry.path().filename().string().c_str(), name) == 0) {
+					return true;
+				}
+			}
+			return false;
+		};
 		bool usingBundleData = false;
-		if (bundleData[0] != '\0' && access(bundleData, R_OK) == 0) {
+		if (bundleData[0] != '\0' && dirHasFile(bundleData, "INIZH.big") && dirHasFile(bundleData, "WindowZH.big")) {
 			if (chdir(bundleData) == 0) {
 				usingBundleData = true;
 				fprintf(stderr, "INFO: iOS working directory (bundle): %s\n", bundleData);
@@ -644,49 +658,34 @@ int main(int argc, char* argv[])
 			if (usingBundleData) {
 				// Seed default settings on first run (full detail instead of the
 				// 2003 auto-detect, which drops unknown GPUs to Low).
-				char userDataDir[1024], optionsPath[1024];
+				char userDataDir[1024], optionsPath[1024], defaultOptions[1200];
 				snprintf(userDataDir, sizeof(userDataDir),
 				         "%s/Library/Application Support/GeneralsX/GeneralsZH", home);
 				snprintf(optionsPath, sizeof(optionsPath), "%s/Options.ini", userDataDir);
-				if (access(optionsPath, F_OK) != 0 && access("DefaultOptions.ini", R_OK) == 0) {
+				snprintf(defaultOptions, sizeof(defaultOptions), "%s/../Seed/DefaultOptions.ini", bundleData);
+				if (access(optionsPath, F_OK) != 0 && access(defaultOptions, R_OK) == 0) {
 					std::error_code fsError;
 					std::filesystem::create_directories(userDataDir, fsError);
-					std::filesystem::copy_file("DefaultOptions.ini", optionsPath, fsError);
+					std::filesystem::copy_file(defaultOptions, optionsPath, fsError);
 					if (!fsError) {
 						fprintf(stderr, "INFO: Seeded default Options.ini\n");
 					}
 				}
+			}
+		}
 
-				// One-time tidy-up: remove asset copies from Documents now that
-				// the bundle carries them. Guarded by a sentinel so it truly runs
-				// once — Documents is exposed via the Files app, and anything the
-				// user places there later (mods, custom maps) must never be touched.
-				// "Maps" is deliberately NOT in the list: it is where user maps live.
-				char docs[1024];
-				snprintf(docs, sizeof(docs), "%s/Documents", home);
-				char sentinel[1024];
-				snprintf(sentinel, sizeof(sentinel), "%s/.bundle-assets-tidied", docs);
-				if (access(sentinel, F_OK) != 0) {
-					std::error_code fsError;
-					for (const auto &entry : std::filesystem::directory_iterator(docs, fsError)) {
-						const std::string name = entry.path().filename().string();
-						const bool isShippedAsset =
-							(name.size() > 4 && name.compare(name.size() - 4, 4, ".big") == 0) ||
-							name == "Data" || name == "Window" || name == "ZH_Generals" ||
-							name == "fonts" || name == "_CommonRedist" ||
-							name == "dxvk.conf" || name == "GeneralsXZH.dxvk-cache" ||
-							name == "GeneralsXZH_d3d9.log";
-						if (isShippedAsset) {
-							fprintf(stderr, "INFO: tidy-up removing shipped asset copy: %s\n", name.c_str());
-							std::error_code removeError;
-							std::filesystem::remove_all(entry.path(), removeError);
-						}
-					}
-					if (!fsError) {  // a failed scan must retry next launch, not fail closed forever
-						FILE *s = fopen(sentinel, "w");
-						if (s) fclose(s);
-					}
-				}
+		// GeneralsX @feature iOS language packs 07/12/2026 (Ahmed Hasanen)
+		// Fonts (Liberation under the Windows names + Noto fallback faces for the language packs)
+		// and dxvk.conf are read straight from <bundle>/Seed, whichever folder holds the game:
+		// render2dsentence.cpp searches GENERALSX_BUNDLED_FONTS_DIR after the game's fonts/.
+		if (bundleData[0] != '\0') {
+			std::string seedRoot(bundleData);
+			seedRoot.replace(seedRoot.size() - strlen("/GameData"), strlen("/GameData"), "/Seed");
+			const std::string seedFonts = seedRoot + "/fonts";
+			const std::string seedDxvk = seedRoot + "/dxvk.conf";
+			setenv("GENERALSX_BUNDLED_FONTS_DIR", seedFonts.c_str(), 1);
+			if (access("dxvk.conf", R_OK) != 0 && access(seedDxvk.c_str(), R_OK) == 0) {
+				setenv("DXVK_CONFIG_FILE", seedDxvk.c_str(), 0);
 			}
 		}
 
@@ -705,6 +704,9 @@ int main(int argc, char* argv[])
 				for (const auto &entry : std::filesystem::recursive_directory_iterator(seedDir, fsError)) {
 					std::error_code copyError;
 					const std::filesystem::path rel = std::filesystem::relative(entry.path(), seedDir, copyError);
+					if (!rel.empty() && *rel.begin() == "fonts") {
+						continue;  // read from the bundle (GENERALSX_BUNDLED_FONTS_DIR), ~25 MB not duplicated
+					}
 					const std::filesystem::path dst = docsPath / rel;
 					if (entry.is_directory(copyError)) {
 						std::filesystem::create_directories(dst, copyError);
@@ -730,9 +732,7 @@ int main(int argc, char* argv[])
 		// Native launcher (IOSLauncher.mm): game-data check, game text language + downloadable
 		// packs, GeneralsOnline sign-in / sign-up, credits. Returns only when the player taps Play
 		// with game data present -- a fresh install without data used to crash in engine init.
-		if (!usingBundleData) {
-			GX_RunIOSLauncher();
-		}
+		GX_RunIOSLauncher();
 	}
 #endif
 

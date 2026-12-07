@@ -18,11 +18,9 @@
 
 // GeneralsX @feature iOS launcher 06/12/2026 (Ahmed Hasanen)
 //
-// iOS port of the Android launcher's player-facing features (MYSOREZ/
-// GeneralsZH-Android-Port: SetupActivity, GeneralsOnlineActivity,
-// GeneralsOnlineSession, LocaleHelper, NetworkDiagnostics). Same server
-// protocol, same marker-file contract with the engine, same language-pack
-// source; UIKit instead of Android views. See IOSLauncher.h.
+// Native launcher shown before the engine starts: game data check (built into the app or
+// copied with the Files app), game + launcher language with built-in language packs,
+// GeneralsOnline sign-in / sign-up and credits. See IOSLauncher.h.
 
 #import <UIKit/UIKit.h>
 #import <CommonCrypto/CommonDigest.h>
@@ -32,6 +30,7 @@
 #include <execinfo.h>
 #include <exception>
 #include "IOSLauncher.h"
+#include "IOSLauncherStrings.h"
 
 // ---------------------------------------------------------------------------------------------
 // Crash recorder
@@ -257,11 +256,50 @@ static NSString *GXFindCaseInsensitive(NSString *dir, NSString *name)
 	return nil;
 }
 
+static BOOL GXDirHasGameData(NSString *dir)
+{
+	return GXFindCaseInsensitive(dir, @"INIZH.big") != nil
+	    && GXFindCaseInsensitive(dir, @"WindowZH.big") != nil;
+}
+
+// Game data packed into the IPA itself (Payload/GeneralsXZH.app/GameData). Same rule as
+// SDL3Main.cpp: the folder always exists (it ships empty), it only counts once it holds data.
+static NSString *GXBundleGameDataDir(void)
+{
+	return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"GameData"];
+}
+
+static BOOL GXBundleHasGameData(void)
+{
+	return GXDirHasGameData(GXBundleGameDataDir());
+}
+
+// Where the engine will read the game from: built-in data wins, else Documents (Files app).
+static NSString *GXActiveDataDir(void)
+{
+	return GXBundleHasGameData() ? GXBundleGameDataDir() : GXDocumentsDir();
+}
+
 static BOOL GXHasGameData(void)
 {
-	NSString *docs = GXDocumentsDir();
-	return GXFindCaseInsensitive(docs, @"INIZH.big") != nil
-	    && GXFindCaseInsensitive(docs, @"WindowZH.big") != nil;
+	return GXDirHasGameData(GXActiveDataDir());
+}
+
+// Language packs shipped inside the IPA: <bundle>/Languages/<language>/generals.str
+static NSString *GXBundleLanguagesDir(void)
+{
+	return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Languages"];
+}
+
+// The .str file for a language: a pack the player downloaded/updated into Documents/data
+// first (newer), else the one built into the app. nil when neither exists.
+static NSString *GXPackPath(NSString *token)
+{
+	if (token.length == 0) return nil;
+	NSString *docsData = GXFindCaseInsensitive(GXDocumentsDir(), @"data");
+	NSString *dl = GXFindCaseInsensitive(GXFindCaseInsensitive(docsData, token), @"generals.str");
+	if (dl != nil) return dl;
+	return GXFindCaseInsensitive(GXFindCaseInsensitive(GXBundleLanguagesDir(), token), @"generals.str");
 }
 
 static NSString *GXLanguageDisplayName(NSString *token)
@@ -279,13 +317,12 @@ static NSString *GXLanguageDisplayName(NSString *token)
 	return n ?: token.capitalizedString;
 }
 
-// Languages the game can show right now: official <Lang>ZH.big archives plus loose
-// data/<lang>/generals.(csf|str) folders (downloaded community packs).
+// Languages the game can show right now: official <Lang>ZH.big archives in the game data,
+// the packs built into the app, and packs downloaded into Documents/data/<lang>/generals.str.
 static NSArray<NSString *> *GXInstalledLanguages(void)
 {
 	NSMutableOrderedSet *found = [NSMutableOrderedSet orderedSet];
-	NSString *docs = GXDocumentsDir();
-	for (NSString *entry in GXListDir(docs)) {
+	for (NSString *entry in GXListDir(GXActiveDataDir())) {
 		NSString *lower = entry.lowercaseString;
 		if ([lower hasSuffix:@"zh.big"] && lower.length > 6) {
 			NSString *token = [lower substringToIndex:lower.length - 6];
@@ -298,13 +335,17 @@ static NSArray<NSString *> *GXInstalledLanguages(void)
 			if ([official containsObject:token]) [found addObject:token];
 		}
 	}
-	NSString *dataDir = GXFindCaseInsensitive(docs, @"data");
-	for (NSString *sub in GXListDir(dataDir)) {
-		NSString *subPath = [dataDir stringByAppendingPathComponent:sub];
-		if (GXFindCaseInsensitive(subPath, @"generals.str") || GXFindCaseInsensitive(subPath, @"generals.csf")) {
-			[found addObject:sub.lowercaseString];
+	NSMutableArray *packs = [NSMutableArray array];
+	for (NSString *dir in @[ GXBundleLanguagesDir(), GXFindCaseInsensitive(GXDocumentsDir(), @"data") ?: @"" ]) {
+		for (NSString *sub in GXListDir(dir)) {
+			NSString *token = sub.lowercaseString;
+			if (![found containsObject:token] && ![packs containsObject:token] && GXPackPath(token) != nil) {
+				[packs addObject:token];
+			}
 		}
 	}
+	[packs sortUsingSelector:@selector(compare:)];
+	[found addObjectsFromArray:packs];
 	return found.array;
 }
 
@@ -368,6 +409,23 @@ static void GXOpenURL(NSString *s)
 }
 
 // ---------------------------------------------------------------------------------------------
+// Launcher texts: the launcher speaks the game language the player picked (IOSLauncherStrings.h)
+// ---------------------------------------------------------------------------------------------
+static NSString *GXCurrentLanguageToken(void)
+{
+	NSString *t = [NSUserDefaults.standardUserDefaults stringForKey:kPrefGameLang];
+	return t.length ? t : @"english";
+}
+
+static NSString *GXL(NSString *key)
+{
+	NSDictionary *table = GXLauncherStringTable();
+	NSString *s = table[GXCurrentLanguageToken()][key];
+	if (s == nil) s = table[@"english"][key];
+	return s ?: key;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Launcher view controller
 // ---------------------------------------------------------------------------------------------
 @interface GXLauncherViewController : UIViewController
@@ -375,6 +433,7 @@ static void GXOpenURL(NSString *s)
 @end
 
 @implementation GXLauncherViewController {
+	UIScrollView *_scroll;
 	UIStackView *_stack;
 	UILabel *_dataStatus;
 	UILabel *_langStatus;
@@ -384,8 +443,9 @@ static void GXOpenURL(NSString *s)
 	UIButton *_signOutButton;
 	NSTimer *_pollTimer;
 	NSString *_loginCode;
+	NSString *_onlineMessage;   // transient sign-in progress / error text, nil when idle
 	int _pollAttempt;
-	BOOL _shownMissingDataAlert;
+	BOOL _rtl;
 }
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskLandscape; }
@@ -393,6 +453,11 @@ static void GXOpenURL(NSString *s)
 - (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
 
 // --- small UI helpers --------------------------------------------------------------------------
+- (UISemanticContentAttribute)semantic
+{
+	return _rtl ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+}
+
 - (UILabel *)labelWithText:(NSString *)t size:(CGFloat)size weight:(UIFontWeight)w color:(UIColor *)c
 {
 	UILabel *l = [UILabel new];
@@ -400,6 +465,8 @@ static void GXOpenURL(NSString *s)
 	l.font = [UIFont systemFontOfSize:size weight:w];
 	l.textColor = c;
 	l.numberOfLines = 0;
+	l.semanticContentAttribute = [self semantic];
+	l.textAlignment = _rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
 	return l;
 }
 
@@ -412,6 +479,7 @@ static void GXOpenURL(NSString *s)
 	cfg.baseBackgroundColor = filled ? [UIColor colorWithRed:0.85 green:0.55 blue:0.12 alpha:1] : nil;
 	UIButton *b = [UIButton buttonWithConfiguration:cfg primaryAction:nil];
 	b.tintColor = [UIColor colorWithRed:0.95 green:0.65 blue:0.2 alpha:1];
+	b.semanticContentAttribute = [self semantic];
 	[b addTarget:self action:sel forControlEvents:UIControlEventTouchUpInside];
 	return b;
 }
@@ -421,7 +489,8 @@ static void GXOpenURL(NSString *s)
 	UIStackView *r = [[UIStackView alloc] initWithArrangedSubviews:views];
 	r.axis = UILayoutConstraintAxisHorizontal;
 	r.spacing = 10;
-	r.distribution = UIStackViewDistributionFillProportionally;
+	r.distribution = UIStackViewDistributionFillEqually;
+	r.semanticContentAttribute = [self semantic];
 	return r;
 }
 
@@ -431,10 +500,12 @@ static void GXOpenURL(NSString *s)
 		[@[ [self labelWithText:title size:17 weight:UIFontWeightBold color:UIColor.whiteColor] ] arrayByAddingObjectsFromArray:views]];
 	inner.axis = UILayoutConstraintAxisVertical;
 	inner.spacing = 10;
+	inner.semanticContentAttribute = [self semantic];
 	inner.translatesAutoresizingMaskIntoConstraints = NO;
 	UIView *card = [UIView new];
 	card.backgroundColor = [UIColor colorWithWhite:1 alpha:0.07];
 	card.layer.cornerRadius = 14;
+	card.semanticContentAttribute = [self semantic];
 	[card addSubview:inner];
 	[NSLayoutConstraint activateConstraints:@[
 		[inner.topAnchor constraintEqualToAnchor:card.topAnchor constant:14],
@@ -452,92 +523,91 @@ static void GXOpenURL(NSString *s)
 	self.view.backgroundColor = [UIColor colorWithRed:0.07 green:0.08 blue:0.10 alpha:1];
 	self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
 
-	UIScrollView *scroll = [UIScrollView new];
-	scroll.translatesAutoresizingMaskIntoConstraints = NO;
-	[self.view addSubview:scroll];
+	_scroll = [UIScrollView new];
+	_scroll.translatesAutoresizingMaskIntoConstraints = NO;
+	[self.view addSubview:_scroll];
+	UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+	[NSLayoutConstraint activateConstraints:@[
+		[_scroll.topAnchor constraintEqualToAnchor:safe.topAnchor],
+		[_scroll.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
+		[_scroll.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
+		[_scroll.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
+	]];
+
+	[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(onBecameActive)
+	                                           name:UIApplicationDidBecomeActiveNotification object:nil];
+	[self buildUI];
+	[self refreshSessionSilently];
+}
+
+// Builds every view in the current language; called again whenever the language changes.
+- (void)buildUI
+{
+	_rtl = GXLanguageIsRTL(GXCurrentLanguageToken());
+	self.view.semanticContentAttribute = [self semantic];
+	_scroll.semanticContentAttribute = [self semantic];
+	[_stack removeFromSuperview];
 
 	_stack = [UIStackView new];
 	_stack.axis = UILayoutConstraintAxisVertical;
 	_stack.spacing = 14;
+	_stack.semanticContentAttribute = [self semantic];
 	_stack.translatesAutoresizingMaskIntoConstraints = NO;
-	[scroll addSubview:_stack];
-
-	UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+	[_scroll addSubview:_stack];
 	[NSLayoutConstraint activateConstraints:@[
-		[scroll.topAnchor constraintEqualToAnchor:safe.topAnchor],
-		[scroll.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
-		[scroll.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
-		[scroll.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
-		[_stack.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:18],
-		[_stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-18],
-		[_stack.leadingAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.leadingAnchor constant:24],
-		[_stack.trailingAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.trailingAnchor constant:-24],
+		[_stack.topAnchor constraintEqualToAnchor:_scroll.contentLayoutGuide.topAnchor constant:18],
+		[_stack.bottomAnchor constraintEqualToAnchor:_scroll.contentLayoutGuide.bottomAnchor constant:-18],
+		[_stack.leadingAnchor constraintEqualToAnchor:_scroll.frameLayoutGuide.leadingAnchor constant:24],
+		[_stack.trailingAnchor constraintEqualToAnchor:_scroll.frameLayoutGuide.trailingAnchor constant:-24],
 	]];
 
 	// Header
-	UILabel *title = [self labelWithText:@"GENERALS: ZERO HOUR" size:28 weight:UIFontWeightHeavy
-	                               color:[UIColor colorWithRed:0.95 green:0.65 blue:0.2 alpha:1]];
-	UILabel *subtitle = [self labelWithText:[NSString stringWithFormat:@"iOS edition  ·  by %@", kDeveloperName]
-	                                   size:14 weight:UIFontWeightMedium color:[UIColor colorWithWhite:0.75 alpha:1]];
-	[_stack addArrangedSubview:title];
-	[_stack addArrangedSubview:subtitle];
+	[_stack addArrangedSubview:[self labelWithText:@"GENERALS: ZERO HOUR" size:28 weight:UIFontWeightHeavy
+	                                        color:[UIColor colorWithRed:0.95 green:0.65 blue:0.2 alpha:1]]];
+	[_stack addArrangedSubview:[self labelWithText:[NSString stringWithFormat:GXL(@"subtitle"), kDeveloperName]
+	                                          size:14 weight:UIFontWeightMedium color:[UIColor colorWithWhite:0.75 alpha:1]]];
 
 	// Play
-	_playButton = [self buttonWithTitle:@"PLAY" filled:YES action:@selector(onPlay)];
+	_playButton = [self buttonWithTitle:GXL(@"play") filled:YES action:@selector(onPlay)];
 	[_playButton.heightAnchor constraintEqualToConstant:54].active = YES;
 	[_stack addArrangedSubview:_playButton];
 
 	// Game data
 	_dataStatus = [self labelWithText:@"" size:15 weight:UIFontWeightRegular color:UIColor.lightGrayColor];
-	[_stack addArrangedSubview:[self cardWithTitle:@"Game data" views:@[
+	[_stack addArrangedSubview:[self cardWithTitle:GXL(@"data_title") views:@[
 		_dataStatus,
-		[self rowWith:@[ [self buttonWithTitle:@"Check again" filled:NO action:@selector(refreshAll)],
-		                 [self buttonWithTitle:@"Open Files app" filled:NO action:@selector(onOpenFiles)] ]],
+		[self rowWith:@[ [self buttonWithTitle:GXL(@"check_again") filled:NO action:@selector(refreshAll)],
+		                 [self buttonWithTitle:GXL(@"open_files") filled:NO action:@selector(onOpenFiles)] ]],
 	]]];
 
-	// Language
+	// Language (game text + this launcher)
 	_langStatus = [self labelWithText:@"" size:15 weight:UIFontWeightRegular color:UIColor.lightGrayColor];
-	[_stack addArrangedSubview:[self cardWithTitle:@"Game language" views:@[
+	[_stack addArrangedSubview:[self cardWithTitle:GXL(@"lang_title") views:@[
 		_langStatus,
-		[self rowWith:@[ [self buttonWithTitle:@"Change language" filled:NO action:@selector(onChangeLanguage)],
-		                 [self buttonWithTitle:@"Download language pack" filled:NO action:@selector(onDownloadLanguagePack)] ]],
+		[self rowWith:@[ [self buttonWithTitle:GXL(@"change_lang") filled:NO action:@selector(onChangeLanguage)],
+		                 [self buttonWithTitle:GXL(@"update_packs") filled:NO action:@selector(onDownloadLanguagePack)] ]],
 	]]];
 
 	// GeneralsOnline
 	_onlineStatus = [self labelWithText:@"" size:15 weight:UIFontWeightRegular color:UIColor.lightGrayColor];
-	_signInButton = [self buttonWithTitle:@"Sign in / Sign up" filled:NO action:@selector(onSignIn)];
-	_signOutButton = [self buttonWithTitle:@"Sign out" filled:NO action:@selector(onSignOut)];
-	[_stack addArrangedSubview:[self cardWithTitle:@"GeneralsOnline multiplayer" views:@[
+	_signInButton = [self buttonWithTitle:GXL(@"sign_in") filled:NO action:@selector(onSignIn)];
+	_signOutButton = [self buttonWithTitle:GXL(@"sign_out") filled:NO action:@selector(onSignOut)];
+	[_stack addArrangedSubview:[self cardWithTitle:GXL(@"online_title") views:@[
 		_onlineStatus,
 		[self rowWith:@[ _signInButton, _signOutButton ]],
 	]]];
 
 	// About / credits
-	UILabel *dev = [self labelWithText:[NSString stringWithFormat:@"Developer: %@\n© %@. iOS port, launcher and packaging.", kDeveloperName, kDeveloperName]
+	UILabel *dev = [self labelWithText:[NSString stringWithFormat:@"%@\n© %@", [NSString stringWithFormat:GXL(@"developer"), kDeveloperName], kDeveloperName]
 	                              size:15 weight:UIFontWeightSemibold color:UIColor.whiteColor];
-	UILabel *upstream = [self labelWithText:
-		@"Built on the Command & Conquer Generals Zero Hour source released by Electronic Arts under GPL v3, "
-		@"GeneralsX (fbraz3), the iOS port by ammaarreshi and the Android ports by fadi-labib and MYSOREZ. "
-		@"Online play by the GeneralsOnline community (playgenerals.online). "
-		@"Not affiliated with or endorsed by Electronic Arts. Game data not included."
-		                                   size:12 weight:UIFontWeightRegular color:UIColor.grayColor];
-	[_stack addArrangedSubview:[self cardWithTitle:@"About" views:@[
+	[_stack addArrangedSubview:[self cardWithTitle:GXL(@"about_title") views:@[
 		dev,
 		[self rowWith:@[ [self buttonWithTitle:@"Telegram @hmdev" filled:NO action:@selector(onTelegram)],
 		                 [self buttonWithTitle:@"ipafire.com — Fire Store" filled:NO action:@selector(onSite)] ]],
-		upstream,
+		[self labelWithText:GXL(@"about_text") size:12 weight:UIFontWeightRegular color:UIColor.grayColor],
 	]]];
 
-	[NSNotificationCenter.defaultCenter addObserver:self selector:@selector(onBecameActive)
-	                                           name:UIApplicationDidBecomeActiveNotification object:nil];
 	[self refreshAll];
-	[self refreshSessionSilently];
-}
-
-- (void)viewDidAppear:(BOOL)animated
-{
-	[super viewDidAppear:animated];
-	[self maybeShowMissingDataAlert];
 }
 
 - (void)dealloc
@@ -551,24 +621,17 @@ static void GXOpenURL(NSString *s)
 {
 	BOOL hasData = GXHasGameData();
 	_playButton.enabled = hasData;
-	_dataStatus.text = hasData
-		? @"✅ Zero Hour game data found."
-		: @"⚠️ No game data found.\n\nThis app contains the game engine only. Copy the files of your own "
-		  @"Command & Conquer Generals: Zero Hour install (the *.big files, Data, Maps, Window …) into "
-		  @"Files › On My iPhone/iPad › Generals ZH, then tap “Check again”.";
+	_dataStatus.text = hasData ? (GXBundleHasGameData() ? GXL(@"data_builtin") : GXL(@"data_files")) : GXL(@"data_missing");
 	_dataStatus.textColor = hasData ? [UIColor colorWithRed:0.5 green:0.85 blue:0.5 alpha:1] : [UIColor colorWithRed:1 green:0.75 blue:0.4 alpha:1];
 
 	NSString *token = [NSUserDefaults.standardUserDefaults stringForKey:kPrefGameLang];
 	NSArray *installed = GXInstalledLanguages();
-	if (token.length == 0) {
-		_langStatus.text = [NSString stringWithFormat:@"Language: Default (English)\nInstalled: %@",
-		                    installed.count ? [self joinedNames:installed] : @"—"];
-	} else {
-		BOOL ok = [installed containsObject:token];
-		_langStatus.text = [NSString stringWithFormat:@"Language: %@%@\nInstalled: %@", GXLanguageDisplayName(token),
-		                    ok ? @"" : @"  (not installed — the game will use English)",
-		                    installed.count ? [self joinedNames:installed] : @"—"];
+	NSString *current = token.length == 0 ? GXL(@"default_lang") : GXLanguageDisplayName(token);
+	if (token.length > 0 && ![token isEqualToString:@"english"] && ![installed containsObject:token]) {
+		current = [NSString stringWithFormat:@"%@ %@", current, GXL(@"lang_missing")];
 	}
+	_langStatus.text = [NSString stringWithFormat:@"%@\n%@", [NSString stringWithFormat:GXL(@"lang_current"), current],
+	                    [NSString stringWithFormat:GXL(@"lang_installed"), installed.count ? [self joinedNames:installed] : @"—"]];
 	[self refreshOnlineStatus];
 }
 
@@ -581,58 +644,52 @@ static void GXOpenURL(NSString *s)
 
 - (void)refreshOnlineStatus
 {
-	if (_pollTimer != nil) return;  // keep the "waiting for the browser" text
 	NSDictionary *m = GXReadMarker();
 	NSString *name = m[@"display_name"];
 	BOOL signedIn = [m[@"session_token"] length] > 0 || [m[@"refresh_token"] length] > 0;
-	_onlineStatus.text = signedIn
-		? [NSString stringWithFormat:@"Signed in as %@.\nOpen Multiplayer › Online in the game to play.", name.length ? name : @"player"]
-		: @"Not signed in. Sign in (or create a free account) with Discord, Steam, GameReplays or e-mail "
-		  @"on playgenerals.online to play online.";
 	_signOutButton.hidden = !signedIn;
-	_signInButton.enabled = YES;
+	_signInButton.enabled = (_pollTimer == nil);
+	if (_onlineMessage != nil) {
+		_onlineStatus.text = _onlineMessage;
+		return;
+	}
+	_onlineStatus.text = signedIn ? [NSString stringWithFormat:GXL(@"signed_in"), name.length ? name : @"Commander"]
+	                              : GXL(@"not_signed_in");
+}
+
+- (void)setOnlineMessage:(NSString *)message
+{
+	_onlineMessage = message;
+	[self refreshOnlineStatus];
 }
 
 - (void)onBecameActive
 {
 	[self refreshAll];
-	[self maybeShowMissingDataAlert];
-}
-
-- (void)maybeShowMissingDataAlert
-{
-	if (GXHasGameData() || _shownMissingDataAlert || self.presentedViewController != nil) return;
-	_shownMissingDataAlert = YES;
-	UIAlertController *a = [UIAlertController
-		alertControllerWithTitle:@"Game data not found"
-		                 message:[NSString stringWithFormat:
-		@"Copy your own Command & Conquer Generals: Zero Hour files into "
-		@"Files › On My iPhone/iPad › Generals ZH, then tap “Check again”.\n\n"
-		@"Developer: %@\nTelegram: @hmdev\nipafire.com — Fire Store", kDeveloperName]
-		          preferredStyle:UIAlertControllerStyleAlert];
-	[a addAction:[UIAlertAction actionWithTitle:@"Telegram @hmdev" style:UIAlertActionStyleDefault
-	                                    handler:^(UIAlertAction *x) { GXOpenURL(kTelegramURL); }]];
-	[a addAction:[UIAlertAction actionWithTitle:@"ipafire.com" style:UIAlertActionStyleDefault
-	                                    handler:^(UIAlertAction *x) { GXOpenURL(kSiteURL); }]];
-	[a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
-	[self presentViewController:a animated:YES completion:nil];
 }
 
 // --- actions -----------------------------------------------------------------------------------
 - (void)onPlay
 {
 	if (!GXHasGameData()) {
-		_shownMissingDataAlert = NO;
-		[self maybeShowMissingDataAlert];
+		[self refreshAll];
 		return;
 	}
 	// Same rule as the Android launcher (applyGameLanguageOverride): default means English,
 	// spelled out; a chosen language must actually be installed or the UI would have no text.
 	NSString *token = [NSUserDefaults.standardUserDefaults stringForKey:kPrefGameLang];
 	if (token.length == 0 || ![GXInstalledLanguages() containsObject:token]) token = @"english";
-	// Text language only (what SDL3Main exports from game_language.cfg on Android): the string
-	// table reads it, while header templates / fonts / menu artwork stay on the installed SKU.
+	// Text language only: the string table reads it, while header templates / fonts / menu
+	// artwork stay on the installed SKU. A pack (built into the app, or downloaded) is handed
+	// to the engine by absolute path (GameText.cpp, GENERALSX_TEXT_FILE): the bundle is outside
+	// the game folder and read-only, so it cannot sit at the usual data/<lang>/generals.str.
 	setenv("GENERALSX_TEXT_LANGUAGE", token.UTF8String, 1);
+	NSString *pack = GXPackPath(token);
+	if (pack != nil) {
+		setenv("GENERALSX_TEXT_FILE", pack.fileSystemRepresentation, 1);
+	} else {
+		unsetenv("GENERALSX_TEXT_FILE");
+	}
 	[_pollTimer invalidate];
 	_pollTimer = nil;
 	self.finished = YES;
@@ -658,37 +715,47 @@ static void GXOpenURL(NSString *s)
 - (void)toast:(NSString *)title message:(NSString *)msg
 {
 	UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:msg preferredStyle:UIAlertControllerStyleAlert];
-	[a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+	[a addAction:[UIAlertAction actionWithTitle:GXL(@"ok") style:UIAlertActionStyleCancel handler:nil]];
 	[self presentViewController:a animated:YES completion:nil];
+}
+
+- (void)selectLanguage:(NSString *)token
+{
+	if (token.length == 0) {
+		[NSUserDefaults.standardUserDefaults removeObjectForKey:kPrefGameLang];
+	} else {
+		[NSUserDefaults.standardUserDefaults setObject:token forKey:kPrefGameLang];
+	}
+	[self buildUI];   // the launcher follows the game language
 }
 
 - (void)onChangeLanguage
 {
 	NSArray *installed = GXInstalledLanguages();
-	UIAlertController *s = [UIAlertController alertControllerWithTitle:@"Game language"
-		message:installed.count ? nil : @"No language found yet. Copy your game files or download a language pack."
-		preferredStyle:UIAlertControllerStyleActionSheet];
-	[s addAction:[UIAlertAction actionWithTitle:@"Default (English)" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
-		[NSUserDefaults.standardUserDefaults removeObjectForKey:kPrefGameLang];
-		[self refreshAll];
+	UIAlertController *s = [UIAlertController alertControllerWithTitle:GXL(@"lang_title") message:nil
+	                                                    preferredStyle:UIAlertControllerStyleActionSheet];
+	[s addAction:[UIAlertAction actionWithTitle:GXL(@"default_lang") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+		[self selectLanguage:nil];
 	}]];
 	for (NSString *t in installed) {
+		if ([t isEqualToString:@"english"]) continue;
 		[s addAction:[UIAlertAction actionWithTitle:GXLanguageDisplayName(t) style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
-			[NSUserDefaults.standardUserDefaults setObject:t forKey:kPrefGameLang];
-			[self refreshAll];
+			[self selectLanguage:t];
 		}]];
 	}
-	[s addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+	[s addAction:[UIAlertAction actionWithTitle:GXL(@"cancel") style:UIAlertActionStyleCancel handler:nil]];
 	[self presentSheet:s fromView:_langStatus];
 }
 
+// Optional: newer versions of the packs, saved to Documents/data/<lang>/generals.str, which then
+// takes precedence over the copy built into the app (GXPackPath).
 - (void)onDownloadLanguagePack
 {
-	_langStatus.text = @"Loading the list of language packs…";
+	_langStatus.text = GXL(@"packs_loading");
 	GXGetText([kLangPackBase stringByAppendingString:@"index.txt"], ^(NSString *text, NSString *error) {
 		[self refreshAll];
 		if (text == nil) {
-			[self toast:@"Could not load language packs" message:error];
+			[self toast:GXL(@"packs_failed") message:error];
 			return;
 		}
 		NSMutableArray *tokens = [NSMutableArray array];
@@ -699,30 +766,27 @@ static void GXOpenURL(NSString *s)
 			if ([line rangeOfCharacterFromSet:bad].location != NSNotFound) continue;  // folder names only
 			[tokens addObject:line];
 		}
-		UIAlertController *s = [UIAlertController alertControllerWithTitle:@"Download language pack"
-			message:@"Community translations of the game text (from the MYSOREZ Android port)."
-			preferredStyle:UIAlertControllerStyleActionSheet];
+		UIAlertController *s = [UIAlertController alertControllerWithTitle:GXL(@"update_packs") message:nil
+		                                                    preferredStyle:UIAlertControllerStyleActionSheet];
 		for (NSString *t in tokens) {
 			[s addAction:[UIAlertAction actionWithTitle:GXLanguageDisplayName(t) style:UIAlertActionStyleDefault
 			                                    handler:^(UIAlertAction *x) { [self downloadPack:t]; }]];
 		}
-		[s addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+		[s addAction:[UIAlertAction actionWithTitle:GXL(@"cancel") style:UIAlertActionStyleCancel handler:nil]];
 		[self presentSheet:s fromView:self->_langStatus];
 	});
 }
 
 - (void)downloadPack:(NSString *)token
 {
-	_langStatus.text = [NSString stringWithFormat:@"Downloading %@…", GXLanguageDisplayName(token)];
+	_langStatus.text = [NSString stringWithFormat:GXL(@"downloading"), GXLanguageDisplayName(token)];
 	NSString *url = [NSString stringWithFormat:@"%@%@/generalszh.str", kLangPackBase, token];
 	GXGetText(url, ^(NSString *text, NSString *error) {
 		if (text == nil) {
 			[self refreshAll];
-			[self toast:@"Download failed" message:error];
+			[self toast:GXL(@"download_failed") message:error];
 			return;
 		}
-		// Installed where the engine looks for loose packs: data/<language>/generals.str
-		// (lowercase "data", as the Android launcher writes it).
 		NSString *docs = GXDocumentsDir();
 		NSString *dataDir = GXFindCaseInsensitive(docs, @"data") ?: [docs stringByAppendingPathComponent:@"data"];
 		NSString *dir = [dataDir stringByAppendingPathComponent:token];
@@ -731,12 +795,11 @@ static void GXOpenURL(NSString *s)
 		[text writeToFile:[dir stringByAppendingPathComponent:@"generals.str"] atomically:YES encoding:NSUTF8StringEncoding error:&werr];
 		if (werr) {
 			[self refreshAll];
-			[self toast:@"Could not save the language pack" message:werr.localizedDescription];
+			[self toast:GXL(@"save_failed") message:werr.localizedDescription];
 			return;
 		}
-		[NSUserDefaults.standardUserDefaults setObject:token forKey:kPrefGameLang];
-		[self refreshAll];
-		[self toast:@"Language pack installed" message:[NSString stringWithFormat:@"%@ is now the game language.", GXLanguageDisplayName(token)]];
+		[self selectLanguage:token];
+		[self toast:GXL(@"pack_installed") message:[NSString stringWithFormat:GXL(@"pack_installed_msg"), GXLanguageDisplayName(token)]];
 	});
 }
 
@@ -746,26 +809,25 @@ static void GXOpenURL(NSString *s)
 - (void)onSignIn
 {
 	_signInButton.enabled = NO;
-	_onlineStatus.text = @"Contacting playgenerals.online…";
+	[self setOnlineMessage:GXL(@"contacting")];
 	NSURLRequest *req = [NSURLRequest requestWithURL:[NSURL URLWithString:[kAPIBase stringByAppendingString:@"LoginCode"]]
 	                                     cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:10];
 	[[NSURLSession.sharedSession dataTaskWithRequest:req completionHandler:^(NSData *data, NSURLResponse *resp, NSError *err) {
 		id json = data.length ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
 		NSString *code = GXJBool(json, @"success") ? GXJStr(json, @"login_code") : nil;
 		dispatch_async(dispatch_get_main_queue(), ^{
-			if (![code isKindOfClass:NSString.class] || code.length == 0) {
-				self->_signInButton.enabled = YES;
-				self->_onlineStatus.text = [NSString stringWithFormat:@"Could not get a login code from the server.%@",
-				                            err ? [@"\n" stringByAppendingString:err.localizedDescription] : @""];
+			if (code.length == 0) {
+				[self setOnlineMessage:[NSString stringWithFormat:@"%@%@", GXL(@"no_code"),
+				                        err ? [@"\n" stringByAppendingString:err.localizedDescription] : @""]];
 				return;
 			}
 			self->_loginCode = code;
 			self->_pollAttempt = 0;
-			self->_onlineStatus.text = @"Finish signing in (or create your account) in the browser, then come back here.";
-			GXOpenURL([NSString stringWithFormat:kLoginURLFmt, code]);
 			[self->_pollTimer invalidate];
 			self->_pollTimer = [NSTimer scheduledTimerWithTimeInterval:kPollInterval target:self
 			                                                  selector:@selector(pollOnce) userInfo:nil repeats:NO];
+			[self setOnlineMessage:GXL(@"finish_browser")];
+			GXOpenURL([NSString stringWithFormat:kLoginURLFmt, code]);
 		});
 	}] resume];
 }
@@ -778,23 +840,24 @@ static void GXOpenURL(NSString *s)
 	GXPostJSON(@"CheckLogin", body, nil, ^(NSInteger status, NSDictionary *json, NSString *error) {
 		if (self->_pollTimer == nil) return;  // cancelled (Play / sign-out)
 		if (json == nil) {
-			[self stopPolling:[@"Network error while signing in.\n" stringByAppendingString:error ?: @""]];
+			[self stopPolling:[NSString stringWithFormat:@"%@\n%@", GXL(@"net_error"), error ?: @""]];
 			return;
 		}
 		if (status == 423) {
 			NSString *reason = GXJStr(json, @"ban_reason");
-			[self stopPolling:[NSString stringWithFormat:@"This account is banned from GeneralsOnline.%@",
+			[self stopPolling:[NSString stringWithFormat:@"%@%@", GXL(@"banned"),
 			                   reason.length ? [@"\n" stringByAppendingString:reason] : @""]];
 			return;
 		}
 		if (GXJInt(json, @"result", -1) == 1) {
 			GXWriteMarker(json);
 			[self stopPolling:nil];
-			[self toast:@"Signed in" message:[NSString stringWithFormat:@"Welcome, %@!", GXJStr(json, @"display_name").length ? GXJStr(json, @"display_name") : @"Commander"]];
+			NSString *name = GXJStr(json, @"display_name");
+			[self toast:GXL(@"welcome_title") message:[NSString stringWithFormat:GXL(@"welcome"), name.length ? name : @"Commander"]];
 			return;
 		}
 		if (++self->_pollAttempt >= kPollMaxAttempts) {
-			[self stopPolling:@"Sign-in timed out. Tap “Sign in / Sign up” to try again."];
+			[self stopPolling:GXL(@"timeout")];
 			return;
 		}
 		self->_pollTimer = [NSTimer scheduledTimerWithTimeInterval:kPollInterval target:self
@@ -807,8 +870,7 @@ static void GXOpenURL(NSString *s)
 	[_pollTimer invalidate];
 	_pollTimer = nil;
 	_loginCode = nil;
-	[self refreshOnlineStatus];
-	if (message) _onlineStatus.text = message;
+	[self setOnlineMessage:message];
 }
 
 - (void)onSignOut
@@ -816,7 +878,7 @@ static void GXOpenURL(NSString *s)
 	[_pollTimer invalidate];
 	_pollTimer = nil;
 	[[NSFileManager defaultManager] removeItemAtPath:GXMarkerPath() error:nil];
-	[self refreshOnlineStatus];
+	[self setOnlineMessage:nil];
 }
 
 // Session tokens expire after a few hours; trade the cached refresh token for a fresh session
@@ -840,7 +902,8 @@ static void GXOpenURL(NSString *s)
 void GX_RunIOSLauncher(void)
 {
 	@autoreleasepool {
-		fprintf(stderr, "INFO: iOS launcher: showing (game data %s)\n", GXHasGameData() ? "found" : "MISSING");
+		fprintf(stderr, "INFO: iOS launcher: showing (game data %s)\n",
+		        GXBundleHasGameData() ? "built in" : GXHasGameData() ? "in Documents" : "MISSING");
 		fflush(stderr);
 		GXLauncherViewController *vc = [GXLauncherViewController new];
 		UIWindowScene *scene = nil;
@@ -864,7 +927,10 @@ void GX_RunIOSLauncher(void)
 		[vc dismissViewControllerAnimated:NO completion:nil];
 		window.hidden = YES;
 		window.rootViewController = nil;
-		fprintf(stderr, "INFO: iOS launcher: closed, starting engine (text language %s)\n", getenv("GENERALSX_TEXT_LANGUAGE") ? getenv("GENERALSX_TEXT_LANGUAGE") : "?");
+		const char *lang = getenv("GENERALSX_TEXT_LANGUAGE");
+		const char *pack = getenv("GENERALSX_TEXT_FILE");
+		fprintf(stderr, "INFO: iOS launcher: closed, starting engine (text language %s%s%s)\n",
+		        lang ? lang : "?", pack ? ", pack " : "", pack ? pack : "");
 		fflush(stderr);
 	}
 }

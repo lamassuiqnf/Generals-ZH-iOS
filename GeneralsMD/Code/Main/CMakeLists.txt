@@ -207,6 +207,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     target_sources(z_generals PRIVATE
         ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.mm
         ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.h
+        ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncherStrings.h
     )
     set_source_files_properties(${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.mm PROPERTIES
         LANGUAGE CXX

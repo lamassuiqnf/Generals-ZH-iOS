@@ -105,9 +105,36 @@ FONTS_SRC="${GX_FONTS:-${HOME}/GeneralsX/ios-staging/fonts}"
 [[ -f "${FONTS_SRC}/arial.ttf" ]] || { echo "ERROR: fonts not staged at ${FONTS_SRC} (run stage-fonts.sh)"; exit 1; }
 mkdir -p "${APP}/Seed/fonts"
 cp "${FONTS_SRC}"/*.ttf "${APP}/Seed/fonts/"
+cp "${FONTS_SRC}"/*.otf "${APP}/Seed/fonts/" 2>/dev/null || true
+for f in fallback-arabic.ttf fallback-cjk.otf fallback-latin.ttf; do
+    [[ -s "${APP}/Seed/fonts/${f}" ]] || { echo "ERROR: language fallback font ${f} not staged (run stage-fonts.sh)"; exit 1; }
+done
 cp "${IOS_DIR}/config/dxvk.conf" "${APP}/Seed/dxvk.conf"
 cp "${IOS_DIR}/config/Options.ini" "${APP}/Seed/DefaultOptions.ini"
 cp "${IOS_DIR}/README-GameFiles.txt" "${APP}/Seed/README-GameFiles.txt"
+
+# Built-in language packs (community translations of the game text), chosen in the launcher:
+# <bundle>/Languages/<language>/generals.str, handed to the engine by absolute path.
+echo "==> Bundling language packs"
+LANG_BASE="${GX_LANG_PACK_BASE:-https://raw.githubusercontent.com/MYSOREZ/GeneralsZH-Android-Port/main/languages}"
+LANG_INDEX="$(curl -fsSL --retry 3 "${LANG_BASE}/index.txt")"
+LANG_COUNT=0
+while read -r lang; do
+    lang="${lang%%$'\r'}"
+    [[ -z "${lang}" || "${lang}" == \#* ]] && continue
+    [[ "${lang}" =~ ^[a-z_-]+$ ]] || continue
+    mkdir -p "${APP}/Languages/${lang}"
+    curl -fsSL --retry 3 -o "${APP}/Languages/${lang}/generals.str" "${LANG_BASE}/${lang}/generalszh.str"
+    [[ -s "${APP}/Languages/${lang}/generals.str" ]] || { echo "ERROR: empty language pack ${lang}"; exit 1; }
+    LANG_COUNT=$((LANG_COUNT + 1))
+    echo "    ${lang}"
+done <<< "${LANG_INDEX}"
+[[ ${LANG_COUNT} -gt 0 ]] || { echo "ERROR: no language packs bundled"; exit 1; }
+
+# Empty built-in game data folder: put your Zero Hour files here (inside the IPA) before
+# installing and the app uses them instead of the Files app copy (see SDL3Main.cpp).
+mkdir -p "${APP}/GameData"
+cp "${IOS_DIR}/README-GameFiles.txt" "${APP}/GameData/PUT-GAME-DATA-HERE.txt"
 
 ICON_SRC="${IOS_DIR}/Stub/Assets.xcassets/AppIcon.appiconset/icon.png"
 if [[ -f "${ICON_SRC}" ]]; then
