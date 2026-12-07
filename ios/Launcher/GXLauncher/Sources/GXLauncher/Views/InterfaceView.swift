@@ -32,15 +32,33 @@ import GXLauncherCore
 
 struct InterfaceView: View {
     @ObservedObject var model: LauncherModel
+    /// Read by IOSKeyBar.mm when the game window opens.
+    @AppStorage("gx_show_keybar") private var showKeyBar = true
 
     var body: some View {
         Form {
             interfaceSizeSection
             menuTextSection
             controlSchemeSection
+            keyBarSection
             mouseSection
         }
         .navigationTitle(L("Interface"))
+    }
+
+    // MARK: On-screen keys
+
+    private var keyBarSection: some View {
+        Section {
+            Toggle(isOn: $showKeyBar) {
+                SettingLabel(title: L("On-screen keys"),
+                             detail: L("A keyboard button in the top-right corner of the game opens the keys the game uses: Esc, Ctrl, Shift, Alt, 1-0, the command letters, F1-F12, Space, Delete and Enter. Ctrl, Shift and Alt stay held while lit, so a tap on the map or the next key uses them."))
+            }
+        } header: {
+            Text(L("Keyboard"))
+        } footer: {
+            Text(L("Takes effect when you tap Play."))
+        }
     }
 
     // MARK: Interface Size

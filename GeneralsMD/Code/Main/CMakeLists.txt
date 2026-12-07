@@ -208,8 +208,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.mm
         ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.h
         ${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncherStrings.h
+        ${CMAKE_SOURCE_DIR}/Core/Main/IOSKeyBar.mm
+        ${CMAKE_SOURCE_DIR}/Core/Main/IOSKeyBar.h
     )
-    set_source_files_properties(${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.mm PROPERTIES
+    set_source_files_properties(${CMAKE_SOURCE_DIR}/Core/Main/IOSLauncher.mm ${CMAKE_SOURCE_DIR}/Core/Main/IOSKeyBar.mm PROPERTIES
         LANGUAGE CXX
         COMPILE_OPTIONS "-xobjective-c++;-fobjc-arc"
         SKIP_PRECOMPILE_HEADERS ON)

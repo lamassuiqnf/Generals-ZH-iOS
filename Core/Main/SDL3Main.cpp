@@ -41,6 +41,7 @@
 #endif
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 #include "IOSLauncher.h"  // GeneralsX @feature iOS launcher 06/12/2026
+#include "IOSKeyBar.h"     // GeneralsX @feature iOS port 07/12/2026 on-screen key bar
 #include <strings.h>      // strcasecmp (built-in GameData check)
 #endif
 // GeneralsX @build Android port 06/07/2026 Shared guard for the touch-first
@@ -1412,6 +1413,9 @@ int main(int argc, char* argv[])
 		// Store window handle globally (cast SDL_Window* to HWND for compatibility)
 		ApplicationHWnd = (HWND)TheSDL3Window;
 		fprintf(stderr, "INFO: SDL3 window created successfully\n");
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+		GX_InstallIOSKeyBar(TheSDL3Window);
+#endif
 
 #if defined(SAGE_MOBILE_PLATFORM)
 		// Match the game's internal resolution to the phone screen's aspect ratio.

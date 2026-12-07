@@ -80,10 +80,14 @@ enum LauncherRunner {
 
     /// The game's window follows SDL's orientation hint, which SDL also reads from the environment.
     static func applyOrientationPolicy(landscapeOnly: Bool) {
-        if landscapeOnly {
-            setenv("SDL_IOS_ORIENTATIONS", "LandscapeLeft LandscapeRight", 1)
-        } else {
-            unsetenv("SDL_IOS_ORIENTATIONS")
+        // SDL3 reads SDL_ORIENTATIONS (SDL_HINT_ORIENTATIONS); SDL_IOS_ORIENTATIONS is the SDL2
+        // name and is ignored, which let the game rotate into portrait. Set both.
+        for name in ["SDL_ORIENTATIONS", "SDL_IOS_ORIENTATIONS"] {
+            if landscapeOnly {
+                setenv(name, "LandscapeLeft LandscapeRight", 1)
+            } else {
+                unsetenv(name)
+            }
         }
         log("orientations: \(landscapeOnly ? "landscape only" : "all (foldable inner display)")")
     }
