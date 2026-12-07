@@ -101,7 +101,6 @@ static NSString *const kAPIBase      = @"https://api.playgenerals.online/env/pro
 static NSString *const kAPIBaseAlt   = @"https://api-ru.playgenerals.online/env/prod/contract/1/";
 static NSString *const kLoginURLFmt  = @"https://www.playgenerals.online/login/?gamecode=%@";
 static NSString *const kClientId     = @"gen_online_30hz";
-static NSString *const kLangPackBase = @"https://raw.githubusercontent.com/MYSOREZ/GeneralsZH-Android-Port/main/languages/";
 static NSString *const kSessionMarker = @"generalsonline_session.txt";
 
 static NSString *const kDeveloperName = @"Ahmed Hasanen";
@@ -291,7 +290,7 @@ static NSString *GXBundleLanguagesDir(void)
 	return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Languages"];
 }
 
-// The .str file for a language: a pack the player downloaded/updated into Documents/data
+// The .str file for a language: a pack the player placed in Documents/data (Files app)
 // first (newer), else the one built into the app. nil when neither exists.
 static NSString *GXPackPath(NSString *token)
 {
@@ -318,7 +317,7 @@ static NSString *GXLanguageDisplayName(NSString *token)
 }
 
 // Languages the game can show right now: official <Lang>ZH.big archives in the game data,
-// the packs built into the app, and packs downloaded into Documents/data/<lang>/generals.str.
+// the packs built into the app, and packs placed in Documents/data/<lang>/generals.str.
 static NSArray<NSString *> *GXInstalledLanguages(void)
 {
 	NSMutableOrderedSet *found = [NSMutableOrderedSet orderedSet];
@@ -384,23 +383,6 @@ static void GXPostJSONTo(NSArray<NSString *> *bases, NSUInteger idx, NSString *e
 static void GXPostJSON(NSString *endpoint, NSDictionary *body, NSString *bearer, GXJSONHandler done)
 {
 	GXPostJSONTo(@[ kAPIBase, kAPIBaseAlt ], 0, endpoint, body, bearer, nil, done);
-}
-
-static void GXGetText(NSString *urlString, void (^done)(NSString *text, NSString *error))
-{
-	NSURLRequest *req = [NSURLRequest requestWithURL:[NSURL URLWithString:urlString]
-	                                     cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:20];
-	[[NSURLSession.sharedSession dataTaskWithRequest:req completionHandler:^(NSData *data, NSURLResponse *resp, NSError *err) {
-		NSInteger status = [resp isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)resp).statusCode : -1;
-		NSString *text = data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
-		dispatch_async(dispatch_get_main_queue(), ^{
-			if (err || status < 200 || status >= 300 || text == nil) {
-				done(nil, err ? err.localizedDescription : [NSString stringWithFormat:@"HTTP %ld", (long)status]);
-			} else {
-				done(text, nil);
-			}
-		});
-	}] resume];
 }
 
 static void GXOpenURL(NSString *s)
@@ -584,8 +566,7 @@ static NSString *GXL(NSString *key)
 	_langStatus = [self labelWithText:@"" size:15 weight:UIFontWeightRegular color:UIColor.lightGrayColor];
 	[_stack addArrangedSubview:[self cardWithTitle:GXL(@"lang_title") views:@[
 		_langStatus,
-		[self rowWith:@[ [self buttonWithTitle:GXL(@"change_lang") filled:NO action:@selector(onChangeLanguage)],
-		                 [self buttonWithTitle:GXL(@"update_packs") filled:NO action:@selector(onDownloadLanguagePack)] ]],
+		[self buttonWithTitle:GXL(@"change_lang") filled:NO action:@selector(onChangeLanguage)],
 	]]];
 
 	// GeneralsOnline
@@ -680,7 +661,7 @@ static NSString *GXL(NSString *key)
 	NSString *token = [NSUserDefaults.standardUserDefaults stringForKey:kPrefGameLang];
 	if (token.length == 0 || ![GXInstalledLanguages() containsObject:token]) token = @"english";
 	// Text language only: the string table reads it, while header templates / fonts / menu
-	// artwork stay on the installed SKU. A pack (built into the app, or downloaded) is handed
+	// artwork stay on the installed SKU. A pack (built into the app, or placed in Documents/data) is handed
 	// to the engine by absolute path (GameText.cpp, GENERALSX_TEXT_FILE): the bundle is outside
 	// the game folder and read-only, so it cannot sit at the usual data/<lang>/generals.str.
 	setenv("GENERALSX_TEXT_LANGUAGE", token.UTF8String, 1);
@@ -745,62 +726,6 @@ static NSString *GXL(NSString *key)
 	}
 	[s addAction:[UIAlertAction actionWithTitle:GXL(@"cancel") style:UIAlertActionStyleCancel handler:nil]];
 	[self presentSheet:s fromView:_langStatus];
-}
-
-// Optional: newer versions of the packs, saved to Documents/data/<lang>/generals.str, which then
-// takes precedence over the copy built into the app (GXPackPath).
-- (void)onDownloadLanguagePack
-{
-	_langStatus.text = GXL(@"packs_loading");
-	GXGetText([kLangPackBase stringByAppendingString:@"index.txt"], ^(NSString *text, NSString *error) {
-		[self refreshAll];
-		if (text == nil) {
-			[self toast:GXL(@"packs_failed") message:error];
-			return;
-		}
-		NSMutableArray *tokens = [NSMutableArray array];
-		for (NSString *raw in [text componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {
-			NSString *line = [raw stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
-			if (line.length == 0 || [line hasPrefix:@"#"]) continue;
-			NSCharacterSet *bad = [[NSCharacterSet characterSetWithCharactersInString:@"abcdefghijklmnopqrstuvwxyz_-"] invertedSet];
-			if ([line rangeOfCharacterFromSet:bad].location != NSNotFound) continue;  // folder names only
-			[tokens addObject:line];
-		}
-		UIAlertController *s = [UIAlertController alertControllerWithTitle:GXL(@"update_packs") message:nil
-		                                                    preferredStyle:UIAlertControllerStyleActionSheet];
-		for (NSString *t in tokens) {
-			[s addAction:[UIAlertAction actionWithTitle:GXLanguageDisplayName(t) style:UIAlertActionStyleDefault
-			                                    handler:^(UIAlertAction *x) { [self downloadPack:t]; }]];
-		}
-		[s addAction:[UIAlertAction actionWithTitle:GXL(@"cancel") style:UIAlertActionStyleCancel handler:nil]];
-		[self presentSheet:s fromView:self->_langStatus];
-	});
-}
-
-- (void)downloadPack:(NSString *)token
-{
-	_langStatus.text = [NSString stringWithFormat:GXL(@"downloading"), GXLanguageDisplayName(token)];
-	NSString *url = [NSString stringWithFormat:@"%@%@/generalszh.str", kLangPackBase, token];
-	GXGetText(url, ^(NSString *text, NSString *error) {
-		if (text == nil) {
-			[self refreshAll];
-			[self toast:GXL(@"download_failed") message:error];
-			return;
-		}
-		NSString *docs = GXDocumentsDir();
-		NSString *dataDir = GXFindCaseInsensitive(docs, @"data") ?: [docs stringByAppendingPathComponent:@"data"];
-		NSString *dir = [dataDir stringByAppendingPathComponent:token];
-		[[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-		NSError *werr = nil;
-		[text writeToFile:[dir stringByAppendingPathComponent:@"generals.str"] atomically:YES encoding:NSUTF8StringEncoding error:&werr];
-		if (werr) {
-			[self refreshAll];
-			[self toast:GXL(@"save_failed") message:werr.localizedDescription];
-			return;
-		}
-		[self selectLanguage:token];
-		[self toast:GXL(@"pack_installed") message:[NSString stringWithFormat:GXL(@"pack_installed_msg"), GXLanguageDisplayName(token)]];
-	});
 }
 
 // --- GeneralsOnline ----------------------------------------------------------------------------
