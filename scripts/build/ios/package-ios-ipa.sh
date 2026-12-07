@@ -155,8 +155,8 @@ curl -fsSL --retry 3 -o "${PATCH2_TMP}/patch2.zip" \
     "https://github.com/TheSuperHackers/GeneralsGamePatch2/releases/download/${PATCH2_VERSION}/500_900_CommunityPatch_CoreINI.zip"
 unzip -q -o "${PATCH2_TMP}/patch2.zip" -d "${PATCH2_TMP}"
 echo "${PATCH2_SHA256}  ${PATCH2_TMP}/500_900_CommunityPatch_CoreINI.big" | shasum -a 256 -c -
-mkdir -p "${APP}/Patches"
-cp "${PATCH2_TMP}/500_900_CommunityPatch_CoreINI.big" "${APP}/Patches/"
+mkdir -p "${APP}/GameSupport/Patches"
+cp "${PATCH2_TMP}/500_900_CommunityPatch_CoreINI.big" "${APP}/GameSupport/Patches/"
 rm -rf "${PATCH2_TMP}"
 echo "    Community Patch 2 ${PATCH2_VERSION}"
 

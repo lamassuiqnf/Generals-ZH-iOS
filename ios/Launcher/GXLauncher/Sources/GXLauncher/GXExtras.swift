@@ -22,7 +22,7 @@
 //     (<App>.app/Languages/<lang>/generals.str); the engine gets the chosen pack by absolute path
 //     (GENERALSX_TEXT_LANGUAGE + GENERALSX_TEXT_FILE, GameText.cpp).
 //   - Community Patch 2 (TheSuperHackers/GeneralsGamePatch2), the data patch GeneralsOnline uses,
-//     shipped in <App>.app/Patches and switched on/off (ArchiveFileSystem.cpp mounts it from
+//     shipped in <App>.app/GameSupport/Patches (two levels down, so the engine archive scan skips it) and switched on/off (ArchiveFileSystem.cpp mounts it from
 //     <user data>/GeneralsOnlineGameData unless gx_no_community_patch.txt is present).
 //   - GeneralsOnline sign-in / sign-up (the website login-code flow of the PC client and the Android
 //     launcher), writing the session marker GeneralsOnline_AndroidGlue.cpp reads.
@@ -124,7 +124,7 @@ enum CommunityPatch {
     static let fileName = "500_900_CommunityPatch_CoreINI.big"
 
     static var bundled: URL? {
-        let url = Bundle.main.bundleURL.appendingPathComponent("Patches", isDirectory: true).appendingPathComponent(fileName)
+        let url = Bundle.main.bundleURL.appendingPathComponent("GameSupport/Patches", isDirectory: true).appendingPathComponent(fileName)
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
