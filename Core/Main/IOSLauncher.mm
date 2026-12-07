@@ -109,6 +109,62 @@ static NSString *const kSiteURL       = @"https://ipafire.com";
 
 static NSString *const kPrefInstallId = @"gx_install_id";
 static NSString *const kPrefGameLang  = @"gx_game_text_language";
+static NSString *const kPrefCommunityPatch = @"gx_community_patch_enabled";
+
+// GeneralsX @feature iOS Community Patch 07/12/2026 (Ahmed Hasanen)
+// TheSuperHackers' Community Patch 2 (GeneralsGamePatch2), the same 500_900_CommunityPatch_CoreINI.big
+// the GeneralsOnline PC client mounts by default. The IPA carries it in <bundle>/Patches; the engine
+// mounts it from <user data>/GeneralsOnlineGameData/ unless gx_no_community_patch.txt sits in the
+// user data folder (ArchiveFileSystem.cpp). The launcher switch only places / removes those files.
+static NSString *const kCommunityPatchFile = @"500_900_CommunityPatch_CoreINI.big";
+
+static NSString *GXUserDataDir(void)
+{
+	return [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/GeneralsX/GeneralsZH"];
+}
+
+static NSString *GXBundledCommunityPatch(void)
+{
+	NSString *p = [[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Patches"]
+	               stringByAppendingPathComponent:kCommunityPatchFile];
+	return [[NSFileManager defaultManager] fileExistsAtPath:p] ? p : nil;
+}
+
+static BOOL GXCommunityPatchEnabled(void)
+{
+	NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+	return [d objectForKey:kPrefCommunityPatch] == nil ? YES : [d boolForKey:kPrefCommunityPatch];  // on by default, as on PC
+}
+
+static void GXApplyCommunityPatch(BOOL enabled)
+{
+	NSFileManager *fm = NSFileManager.defaultManager;
+	NSString *userData = GXUserDataDir();
+	NSString *marker = [userData stringByAppendingPathComponent:@"gx_no_community_patch.txt"];
+	NSString *dir = [userData stringByAppendingPathComponent:@"GeneralsOnlineGameData"];
+	NSString *installed = [dir stringByAppendingPathComponent:kCommunityPatchFile];
+	[fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+	NSString *bundled = GXBundledCommunityPatch();
+	if (!enabled || bundled == nil) {
+		[@"Community Patch switched off in the iOS launcher.\n" writeToFile:marker atomically:YES encoding:NSUTF8StringEncoding error:nil];
+		fprintf(stderr, "INFO: iOS launcher: community patch off%s\n", bundled == nil ? " (not in the app)" : "");
+		return;
+	}
+	[fm removeItemAtPath:marker error:nil];
+	// Copy (12 MB, once): refresh whenever the app carries a different build of the patch.
+	unsigned long long have = [[fm attributesOfItemAtPath:installed error:nil] fileSize];
+	unsigned long long want = [[fm attributesOfItemAtPath:bundled error:nil] fileSize];
+	BOOL same = have == want && [fm contentsEqualAtPath:installed andPath:bundled];
+	if (!same) {
+		[fm removeItemAtPath:installed error:nil];
+		NSError *err = nil;
+		[fm copyItemAtPath:bundled toPath:installed error:&err];
+		fprintf(stderr, "INFO: iOS launcher: community patch installed%s%s\n", err ? " FAILED: " : "",
+		        err ? err.localizedDescription.UTF8String : "");
+	} else {
+		fprintf(stderr, "INFO: iOS launcher: community patch on\n");
+	}
+}
 
 static const NSTimeInterval kPollInterval = 1.0;
 static const int kPollMaxAttempts = 180;   // ~3 minutes, as on Android
@@ -569,6 +625,24 @@ static NSString *GXL(NSString *key)
 		[self buttonWithTitle:GXL(@"change_lang") filled:NO action:@selector(onChangeLanguage)],
 	]]];
 
+	// Community Patch 2 (TheSuperHackers): on/off
+	if (GXBundledCommunityPatch() != nil) {
+		UISwitch *patchSwitch = [UISwitch new];
+		patchSwitch.on = GXCommunityPatchEnabled();
+		patchSwitch.onTintColor = [UIColor colorWithRed:0.85 green:0.55 blue:0.12 alpha:1];
+		[patchSwitch addTarget:self action:@selector(onPatchSwitch:) forControlEvents:UIControlEventValueChanged];
+		UILabel *switchLabel = [self labelWithText:GXL(@"patch_switch") size:15 weight:UIFontWeightSemibold color:UIColor.whiteColor];
+		UIStackView *switchRow = [[UIStackView alloc] initWithArrangedSubviews:@[ switchLabel, patchSwitch ]];
+		switchRow.axis = UILayoutConstraintAxisHorizontal;
+		switchRow.alignment = UIStackViewAlignmentCenter;
+		switchRow.spacing = 10;
+		switchRow.semanticContentAttribute = [self semantic];
+		[_stack addArrangedSubview:[self cardWithTitle:GXL(@"patch_title") views:@[
+			switchRow,
+			[self labelWithText:GXL(@"patch_desc") size:13 weight:UIFontWeightRegular color:UIColor.lightGrayColor],
+		]]];
+	}
+
 	// GeneralsOnline
 	_onlineStatus = [self labelWithText:@"" size:15 weight:UIFontWeightRegular color:UIColor.lightGrayColor];
 	_signInButton = [self buttonWithTitle:GXL(@"sign_in") filled:NO action:@selector(onSignIn)];
@@ -671,9 +745,15 @@ static NSString *GXL(NSString *key)
 	} else {
 		unsetenv("GENERALSX_TEXT_FILE");
 	}
+	GXApplyCommunityPatch(GXCommunityPatchEnabled());
 	[_pollTimer invalidate];
 	_pollTimer = nil;
 	self.finished = YES;
+}
+
+- (void)onPatchSwitch:(UISwitch *)sender
+{
+	[NSUserDefaults.standardUserDefaults setBool:sender.on forKey:kPrefCommunityPatch];
 }
 
 - (void)onOpenFiles

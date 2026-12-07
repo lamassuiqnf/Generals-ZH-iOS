@@ -131,6 +131,21 @@ while read -r lang; do
 done <<< "${LANG_INDEX}"
 [[ ${LANG_COUNT} -gt 0 ]] || { echo "ERROR: no language packs bundled"; exit 1; }
 
+# Community Patch 2 (TheSuperHackers/GeneralsGamePatch2), switchable in the launcher. Pinned to the
+# build GeneralsOnline ships (cdn.playgenerals.online manifest) so online INI checksums match.
+echo "==> Bundling Community Patch 2"
+PATCH2_VERSION="${GX_PATCH2_VERSION:-1.0.1}"
+PATCH2_SHA256="${GX_PATCH2_SHA256:-6a02aca9aebe6602b3e4bb76bf6e2cf35086a33fec7c6f000d8e7a4048629775}"
+PATCH2_TMP="$(mktemp -d)"
+curl -fsSL --retry 3 -o "${PATCH2_TMP}/patch2.zip" \
+    "https://github.com/TheSuperHackers/GeneralsGamePatch2/releases/download/${PATCH2_VERSION}/500_900_CommunityPatch_CoreINI.zip"
+unzip -q -o "${PATCH2_TMP}/patch2.zip" -d "${PATCH2_TMP}"
+echo "${PATCH2_SHA256}  ${PATCH2_TMP}/500_900_CommunityPatch_CoreINI.big" | shasum -a 256 -c -
+mkdir -p "${APP}/Patches"
+cp "${PATCH2_TMP}/500_900_CommunityPatch_CoreINI.big" "${APP}/Patches/"
+rm -rf "${PATCH2_TMP}"
+echo "    Community Patch 2 ${PATCH2_VERSION}"
+
 # Empty built-in game data folder: put your Zero Hour files here (inside the IPA) before
 # installing and the app uses them instead of the Files app copy (see SDL3Main.cpp).
 mkdir -p "${APP}/GameData"
