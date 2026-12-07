@@ -108,6 +108,24 @@ static CriticalSection critSec2;
 static CriticalSection critSec3;
 static CriticalSection critSec4;
 static CriticalSection critSec5;
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+// GeneralsX @bugfix iOS launcher 07/12/2026 On iOS, SDL runs UIApplicationMain BEFORE main(), and
+// UIKit/CoreGraphics may already allocate from worker threads through the engine's process-wide
+// operator new/delete. Enable the allocator locks during static initialization (this object is
+// constructed after critSec1..5 above, same translation unit => defined order), so the pool is
+// never used unlocked from more than one thread. See also the matching block at the top of main().
+static struct GXEarlyAllocatorLocks
+{
+	GXEarlyAllocatorLocks()
+	{
+		TheAsciiStringCriticalSection = &critSec1;
+		TheUnicodeStringCriticalSection = &critSec2;
+		TheDmaCriticalSection = &critSec3;
+		TheMemoryPoolCriticalSection = &critSec4;
+		TheDebugLogCriticalSection = &critSec5;
+	}
+} s_gxEarlyAllocatorLocks;
+#endif
 
 // GLOBAL COMMAND LINE ARGUMENTS
 // TheSuperHackers @build felipebraz 13/02/2026
@@ -483,6 +501,21 @@ int main(int argc, char* argv[])
 	// Store command line arguments in globals for CommandLine.cpp parser
 	__argc = argc;
 	__argv = argv;
+
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	// GeneralsX @bugfix iOS launcher 07/12/2026 Enable the engine's allocator locks NOW, not at
+	// the usual point further down. The engine replaces the process-wide operator new/delete with
+	// its pool allocator, and that pool is only thread-safe once these critical sections are set.
+	// The native launcher (IOSLauncher.mm) runs before that point, and UIKit rasterizes its text on
+	// CoreGraphics worker threads that allocate and free through the same operator new/delete --
+	// unlocked, concurrently -> heap corruption -> SIGSEGV in CGGlyphBuilderLockBitmaps / operator
+	// delete (device log 07/12/2026). The assignments below are repeated unchanged later on.
+	TheAsciiStringCriticalSection = &critSec1;
+	TheUnicodeStringCriticalSection = &critSec2;
+	TheDmaCriticalSection = &critSec3;
+	TheMemoryPoolCriticalSection = &critSec4;
+	TheDebugLogCriticalSection = &critSec5;
+#endif
 
 #if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
 	// Diagnostic capture: an icon-launched app's stderr goes nowhere we can read,
