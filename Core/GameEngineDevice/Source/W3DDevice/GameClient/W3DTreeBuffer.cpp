@@ -1170,6 +1170,19 @@ void W3DTreeBuffer::unitMoved(Object *unit)
 	Int xMax = REAL_TO_INT_CEIL ( (x/(m_bounds.hi.x-m_bounds.lo.x)) * (static_cast<float>(PARTITION_WIDTH_HEIGHT)-0.1f) );
 	Int yMax = REAL_TO_INT_CEIL ( (y/(m_bounds.hi.y-m_bounds.lo.y)) * (static_cast<float>(PARTITION_WIDTH_HEIGHT)-0.1f) );
 	DEBUG_ASSERTCRASH(xMax>=0 && yMax>=0 && xMax<=PARTITION_WIDTH_HEIGHT && yMax<=PARTITION_WIDTH_HEIGHT, ("Invalid range."));
+
+	// GeneralsX @bugfix Ahmed Hasanen 07/12/2026 iOS crash (SIGSEGV here, main-menu shell map):
+	// the partition indices are only asserted, never enforced. A map whose tree bounds do not
+	// start at 0, a unit outside them or a non-finite position (the clamps above compare false
+	// for NaN, and ARM converts NaN/huge floats to 0/INT_MAX instead of x86's INT_MIN) indexes
+	// m_areaPartition out of range. Release builds compile the asserts out, so clamp for real.
+	if (!(pos.x == pos.x) || !(pos.y == pos.y) || m_numTrees <= 0) {
+		return;
+	}
+	if (xIndex < 0) xIndex = 0;
+	if (yIndex < 0) yIndex = 0;
+	if (xMax > PARTITION_WIDTH_HEIGHT) xMax = PARTITION_WIDTH_HEIGHT;
+	if (yMax > PARTITION_WIDTH_HEIGHT) yMax = PARTITION_WIDTH_HEIGHT;
 	Int i, j;
 	for (i=xIndex; i<xMax; i++) {
 		for (j=yIndex; j<yMax; j++) {
@@ -1183,6 +1196,12 @@ void W3DTreeBuffer::unitMoved(Object *unit)
 				if (m_trees[treeNdx].treeType<0) {
 					treeNdx = m_trees[treeNdx].nextInPartition;
 					continue;	//  Tree is deleted. [7/11/2003]
+				}
+				// GeneralsX @bugfix Ahmed Hasanen 07/12/2026 A tree whose type failed to load has no
+				// draw-module data; skip it instead of dereferencing null below.
+				if (m_trees[treeNdx].treeType >= m_numTreeTypes || m_treeTypes[m_trees[treeNdx].treeType].m_data == nullptr) {
+					treeNdx = m_trees[treeNdx].nextInPartition;
+					continue;
 				}
 				Coord3D delta;
 				delta.set(m_trees[treeNdx].location.X, m_trees[treeNdx].location.Y, m_trees[treeNdx].location.Z );
@@ -1487,6 +1506,13 @@ void W3DTreeBuffer::pushAsideTree(DrawableID id, const Coord3D *pusherPos,
 	Int i;
 	for (i=0; i<m_numTrees; i++) {
 		if (m_trees[i].drawableID == id) {
+			// GeneralsX @bugfix Ahmed Hasanen 07/12/2026 A deleted tree (type -1) or one whose type
+			// has no draw-module data would index m_treeTypes out of range below.
+			if (m_trees[i].treeType < 0 || m_trees[i].treeType >= m_numTreeTypes
+					|| m_treeTypes[m_trees[i].treeType].m_data == nullptr
+					|| m_treeTypes[m_trees[i].treeType].m_data->m_framesToMoveOutward <= 0) {
+				continue;
+			}
 			UnsignedInt lastFrame = m_trees[i].lastFrameUpdated;
 			m_trees[i].lastFrameUpdated = TheGameLogic->getFrame();
 			if(m_trees[i].pushAsideSource == pusherID) {
