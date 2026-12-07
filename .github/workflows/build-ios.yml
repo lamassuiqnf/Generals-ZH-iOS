@@ -35,7 +35,9 @@ env:
 jobs:
   build-ios:
     name: iOS arm64 IPA
-    runs-on: macos-15
+    # macos-15 (Apple Silicon) had no free runners on 07/12/2026; the build cross-compiles for
+    # iPhone, so the Intel image works the same.
+    runs-on: macos-15-intel
     timeout-minutes: 300
 
     steps:
