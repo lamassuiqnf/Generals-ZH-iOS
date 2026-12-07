@@ -28,12 +28,13 @@ import GXLauncherCore
 @MainActor
 final class LauncherModel: ObservableObject {
     enum Section: String, CaseIterable, Identifiable, Hashable {
-        case home, interface, tools, help
+        case home, online, interface, tools, help
         var id: String { rawValue }
 
         var title: String {
             switch self {
             case .home: return L("Home")
+            case .online: return L("Online")
             case .interface: return L("Interface")
             case .tools: return L("Tools")
             case .help: return L("Help")
@@ -43,6 +44,7 @@ final class LauncherModel: ObservableObject {
         var symbol: String {
             switch self {
             case .home: return "play.circle"
+            case .online: return "globe"
             case .interface: return "slider.horizontal.3"
             case .tools: return "wrench.and.screwdriver"
             case .help: return "questionmark.circle"
@@ -101,6 +103,22 @@ final class LauncherModel: ObservableObject {
     /// Home > Options > Player Name, as typed. Read from Skirmish.ini / Network.ini whenever the
     /// launcher appears (the game writes those files too); written on commit and on Play.
     @Published var playerName: String
+
+    // GeneralsX @feature iOS launcher 07/12/2026 (Ahmed Hasanen) Game + launcher language,
+    // Community Patch 2 and the GeneralsOnline account (GXExtras.swift).
+    @Published private(set) var gameLanguage: String = GameLanguage.current
+    @Published private(set) var communityPatch: Bool = CommunityPatch.enabled
+    let account = OnlineAccount()
+
+    func setGameLanguage(_ token: String) {
+        GameLanguage.select(token)
+        gameLanguage = GameLanguage.current
+    }
+
+    func setCommunityPatch(_ on: Bool) {
+        CommunityPatch.enabled = on
+        communityPatch = on
+    }
 
     /// The screen's maximum frame rate (120 on ProMotion), for the Frame Rate choices.
     let maximumFramesPerSecond: Int
@@ -169,7 +187,7 @@ final class LauncherModel: ObservableObject {
     /// Play needs some game data.
     var canPlay: Bool { activeSource != nil }
 
-    var hasBundledData: Bool { FileManager.default.fileExists(atPath: paths.bundledGameData.path) }
+    var hasBundledData: Bool { LaunchPlanBuilder.hasBundledGame(paths: paths) }
 
     // MARK: - Launcher preferences
 
@@ -277,7 +295,7 @@ final class LauncherModel: ObservableObject {
         isValidating = true
         let paths = paths
         Task.detached(priority: .userInitiated) {
-            let bundled = FileManager.default.fileExists(atPath: paths.bundledGameData.path)
+            let bundled = LaunchPlanBuilder.hasBundledGame(paths: paths)
                 ? GameDataValidator.validate(paths.bundledGameData) : nil
             await MainActor.run {
                 self.bundledReport = bundled

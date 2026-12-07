@@ -8,8 +8,8 @@
 #     a paid account re-sign it at install time with the user's own identity.
 #   - no game assets: the user copies their own Zero Hour files into the app's
 #     Documents folder with the Files app (UIFileSharingEnabled is on).
-#   - fonts + dxvk.conf + default Options.ini ship in <bundle>/Seed and are copied
-#     into Documents on first launch (see SDL3Main.cpp).
+#   - fonts + dxvk.conf + default Options.ini + Window layouts ship in <bundle>/GameSupport;
+#     the SwiftUI launcher copies them into the chosen game folder.
 #
 # Usage: ./scripts/build/ios/package-ios-ipa.sh
 # Env:   GX_BUNDLE_ID (default com.generalszh.ios), GX_VERSION (default 1.04),
@@ -100,18 +100,32 @@ MVK_FRAMEWORK="${GX_MOLTENVK:-${HOME}/GeneralsX/MoltenVK/MoltenVK/MoltenVK/dynam
 cp -R "${MVK_FRAMEWORK}" "${APP}/Frameworks/"
 echo "    embedded MoltenVK.framework"
 
-echo "==> Staging first-run seed files"
+# GeneralsX @feature iOS launcher 07/12/2026 (Ahmed Hasanen) The SwiftUI launcher's localization
+# bundle (string catalog + launcher-<language>.json), built by CMake with the engine.
+GXL_BUNDLE="${BUILD_DIR}/gxlauncher/out/Products/Release-iphoneos/GXLauncher_GXLauncher.bundle"
+[[ -d "${GXL_BUNDLE}" ]] || { echo "ERROR: launcher resource bundle not built at ${GXL_BUNDLE}"; exit 1; }
+cp -R "${GXL_BUNDLE}" "${APP}/"
+echo "    embedded GXLauncher_GXLauncher.bundle"
+
+# GameSupport/: what the engine expects in the game folder but is not part of the game (fonts incl.
+# the Noto fallback faces for the language packs, dxvk.conf, DefaultOptions.ini, this port's Window
+# layouts). The launcher copies them into the game folder the player chose; game data built into
+# the app reads fonts/dxvk.conf from here (GENERALSX_BUNDLED_FONTS_DIR, DXVK_CONFIG_FILE).
+echo "==> Bundling GameSupport"
 FONTS_SRC="${GX_FONTS:-${HOME}/GeneralsX/ios-staging/fonts}"
 [[ -f "${FONTS_SRC}/arial.ttf" ]] || { echo "ERROR: fonts not staged at ${FONTS_SRC} (run stage-fonts.sh)"; exit 1; }
-mkdir -p "${APP}/Seed/fonts"
-cp "${FONTS_SRC}"/*.ttf "${APP}/Seed/fonts/"
-cp "${FONTS_SRC}"/*.otf "${APP}/Seed/fonts/" 2>/dev/null || true
+WND_SRC="${PROJECT_ROOT}/android/app/src/main/assets/gamedata/Window"
+SUPPORT="${APP}/GameSupport"
+mkdir -p "${SUPPORT}/fonts" "${SUPPORT}/Window"
+cp "${FONTS_SRC}"/*.ttf "${SUPPORT}/fonts/"
+cp "${FONTS_SRC}"/*.otf "${SUPPORT}/fonts/" 2>/dev/null || true
 for f in fallback-arabic.ttf fallback-cjk.otf fallback-latin.ttf; do
-    [[ -s "${APP}/Seed/fonts/${f}" ]] || { echo "ERROR: language fallback font ${f} not staged (run stage-fonts.sh)"; exit 1; }
+    [[ -s "${SUPPORT}/fonts/${f}" ]] || { echo "ERROR: language fallback font ${f} not staged (run stage-fonts.sh)"; exit 1; }
 done
-cp "${IOS_DIR}/config/dxvk.conf" "${APP}/Seed/dxvk.conf"
-cp "${IOS_DIR}/config/Options.ini" "${APP}/Seed/DefaultOptions.ini"
-cp "${IOS_DIR}/README-GameFiles.txt" "${APP}/Seed/README-GameFiles.txt"
+cp "${IOS_DIR}/config/dxvk.conf" "${SUPPORT}/dxvk.conf"
+cp "${IOS_DIR}/config/Options.ini" "${SUPPORT}/DefaultOptions.ini"
+cp "${WND_SRC}"/*.wnd "${SUPPORT}/Window/"
+echo "    bundled $(du -sh "${SUPPORT}" | cut -f1) of support files"
 
 # Built-in language packs (community translations of the game text), chosen in the launcher:
 # <bundle>/Languages/<language>/generals.str, handed to the engine by absolute path.
@@ -148,8 +162,10 @@ echo "    Community Patch 2 ${PATCH2_VERSION}"
 
 # Empty built-in game data folder: put your Zero Hour files here (inside the IPA) before
 # installing and the app uses them instead of the Files app copy (see SDL3Main.cpp).
-mkdir -p "${APP}/GameData"
+mkdir -p "${APP}/GameData/Window"
 cp "${IOS_DIR}/README-GameFiles.txt" "${APP}/GameData/PUT-GAME-DATA-HERE.txt"
+# The port's Window layouts must sit in the game folder itself (the engine finds them there).
+cp "${WND_SRC}"/*.wnd "${APP}/GameData/Window/"
 
 ICON_SRC="${IOS_DIR}/Stub/Assets.xcassets/AppIcon.appiconset/icon.png"
 if [[ -f "${ICON_SRC}" ]]; then

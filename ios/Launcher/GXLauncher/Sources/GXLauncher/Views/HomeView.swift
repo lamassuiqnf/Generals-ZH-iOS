@@ -73,6 +73,9 @@ struct HomeView: View {
             } header: {
                 Text(L("Options"))
             }
+
+            LanguageSection(model: model)
+            CommunityPatchSection(model: model)
         }
         .navigationTitle(LauncherInfo.appName)
         .refreshable { model.validate() }
@@ -161,6 +164,8 @@ struct HomeView: View {
                 Text(L("1. Copy the game folder (the one with INIZH.big) to this iPhone: in the Files app, into a folder under On My iPhone."))
                 Text(L("2. Tap Choose game folder and select it."))
                 Text(L("3. Tap Play."))
+                Text(L("Or build it into the app: put the game files into the empty GameData folder inside the IPA (Payload/GeneralsXZH.app/GameData), then install the IPA."))
+                    .foregroundStyle(.secondary)
                 Text(L("From a computer: connect the iPhone, open it in Finder (or the Apple Devices app on Windows), and drag the game folder onto %@ in its Files tab. The launcher finds it there on its own.", LauncherInfo.appName))
                     .foregroundStyle(.secondary)
             }
@@ -184,7 +189,7 @@ struct HomeView: View {
                 .accessibilityIdentifier("gx.chooseFolder")
                 // Developer builds carry GameData in the bundle; say so and show its check.
                 if case .bundled? = model.activeSource {
-                    Label(L("Using the game data bundled with this developer build"), systemImage: "hammer")
+                    Label(L("Using the game data built into this app (GameData folder)"), systemImage: "shippingbox.fill")
                         .font(.subheadline)
                     if let report = model.bundledReport {
                         ReportSummary(report: report)
@@ -315,7 +320,7 @@ struct PlayButton: View {
                 .font(compact ? .headline : .title2.weight(.bold))
                 .frame(maxWidth: .infinity, minHeight: compact ? 32 : 52)
         }
-        .buttonStyle(.borderedProminent)
+        .modifier(GlassProminentButton())
         .controlSize(.large)
         .disabled(!model.canPlay)
         .accessibilityIdentifier("gx.play")
@@ -325,6 +330,22 @@ struct PlayButton: View {
         } message: {
             Text(L("The game may fail to start or show missing textures. See Home > Game folder for details."))
         }
+    }
+}
+
+// GeneralsX @feature iOS launcher 07/12/2026 (Ahmed Hasanen) Liquid Glass on iOS 26 (built with the
+// iOS 26 SDK); the classic prominent button elsewhere.
+struct GlassProminentButton: ViewModifier {
+    func body(content: Content) -> some View {
+#if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.buttonStyle(.glassProminent)
+        } else {
+            content.buttonStyle(.borderedProminent)
+        }
+#else
+        content.buttonStyle(.borderedProminent)
+#endif
     }
 }
 

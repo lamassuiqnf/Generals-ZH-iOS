@@ -719,7 +719,7 @@ int main(int argc, char* argv[])
 				snprintf(userDataDir, sizeof(userDataDir),
 				         "%s/Library/Application Support/GeneralsX/GeneralsZH", home);
 				snprintf(optionsPath, sizeof(optionsPath), "%s/Options.ini", userDataDir);
-				snprintf(defaultOptions, sizeof(defaultOptions), "%s/../Seed/DefaultOptions.ini", bundleData);
+				snprintf(defaultOptions, sizeof(defaultOptions), "%s/../GameSupport/DefaultOptions.ini", bundleData);
 				if (access(optionsPath, F_OK) != 0 && access(defaultOptions, R_OK) == 0) {
 					std::error_code fsError;
 					std::filesystem::create_directories(userDataDir, fsError);
@@ -737,10 +737,10 @@ int main(int argc, char* argv[])
 		// render2dsentence.cpp searches GENERALSX_BUNDLED_FONTS_DIR after the game's fonts/.
 		if (bundleData[0] != '\0') {
 			std::string seedRoot(bundleData);
-			seedRoot.replace(seedRoot.size() - strlen("/GameData"), strlen("/GameData"), "/Seed");
+			seedRoot.replace(seedRoot.size() - strlen("/GameData"), strlen("/GameData"), "/GameSupport");
 			const std::string seedFonts = seedRoot + "/fonts";
 			const std::string seedDxvk = seedRoot + "/dxvk.conf";
-			setenv("GENERALSX_BUNDLED_FONTS_DIR", seedFonts.c_str(), 1);
+			setenv("GENERALSX_BUNDLED_FONTS_DIR", seedFonts.c_str(), 0);
 			if (access("dxvk.conf", R_OK) != 0 && access(seedDxvk.c_str(), R_OK) == 0) {
 				setenv("DXVK_CONFIG_FILE", seedDxvk.c_str(), 0);
 			}
@@ -754,7 +754,7 @@ int main(int argc, char* argv[])
 		// already placed there are never overwritten.
 		if (!usingBundleData && home != nullptr && bundleData[0] != '\0') {
 			std::string seedDir(bundleData);
-			seedDir.replace(seedDir.size() - strlen("/GameData"), strlen("/GameData"), "/Seed");
+			seedDir.replace(seedDir.size() - strlen("/GameData"), strlen("/GameData"), "/GameSupport");
 			const std::filesystem::path docsPath = std::filesystem::path(home) / "Documents";
 			std::error_code fsError;
 			if (std::filesystem::is_directory(seedDir, fsError)) {

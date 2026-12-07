@@ -38,7 +38,14 @@ struct LauncherRootView: View {
                 tabLayout
             }
         }
-        .onAppear { model.validate() }
+        // GeneralsX @feature iOS launcher 07/12/2026 (Ahmed Hasanen) Rebuilt in the chosen language
+        // (right to left for Arabic and Persian).
+        .id(model.gameLanguage)
+        .environment(\.layoutDirection, GameLanguage.isRightToLeft(model.gameLanguage) ? .rightToLeft : .leftToRight)
+        .onAppear {
+            model.validate()
+            model.account.refreshSilently()
+        }
         .alert(L("Could not save the setting"), isPresented: Binding(
             get: { model.saveError != nil },
             set: { if !$0 { model.saveError = nil } }
@@ -98,6 +105,7 @@ struct LauncherRootView: View {
     private func content(for section: LauncherModel.Section) -> some View {
         switch section {
         case .home: HomeView(model: model)
+        case .online: OnlineView(account: model.account)
         case .interface: InterfaceView(model: model)
         case .tools: ToolsView(model: model)
         case .help: HelpView()

@@ -24,7 +24,7 @@
 import SwiftUI
 
 struct HelpView: View {
-    static let sourceURL = URL(string: "https://github.com/itsAllexB/GeneralsZH-iOS")!
+    static let sourceURL = URL(string: "https://github.com/lamassuiqnf/Generals-ZH-iOS")!
     static let gplURL = URL(string: "https://www.gnu.org/licenses/gpl-3.0.html")!
 
     var body: some View {
@@ -39,15 +39,13 @@ struct HelpView: View {
                 Text(L("About"))
             }
 
+            AboutSection()
+
             Section {
-                // TODO(gestures): replace with the final iOS gesture list once the touch layer settles.
-                ForEach(Self.howToPlay, id: \.self) { line in
-                    Label(line, systemImage: "hand.tap")
-                }
+                Text(L("The game data (the .big archives) is not included: it comes from your own copy of Zero Hour. Put it into the app's GameData folder before installing, or copy the game folder to Files › On My iPhone and choose it on Home."))
+                    .font(.footnote)
             } header: {
-                Text(L("How to play"))
-            } footer: {
-                Text(L("The game data (the .big archives) is not included: it comes from your own copy of Zero Hour. Copy the game folder to Files › On My iPhone and choose it on Home."))
+                Text(L("Game data"))
             }
 
             Section {
@@ -73,22 +71,13 @@ struct HelpView: View {
             }
 
             Section {
-                Text(L("Electronic Arts (GPL source release) · TheSuperHackers · Fighter19 · fbraz3/GeneralsX · ammaarreshi · MYSOREZ (Android port) · realkot"))
+                Text(L("Electronic Arts (GPL source release) · TheSuperHackers (Community Patch 2) · GeneralsOnline (playgenerals.online)"))
                     .font(.footnote)
             } header: {
                 Text(L("Credits"))
             }
         }
         .navigationTitle(L("Help"))
-    }
-
-    static var howToPlay: [String] {
-        [
-            L("TODO: Tap to select a unit or building"),
-            L("TODO: Drag to draw a selection box"),
-            L("TODO: Two fingers to scroll the map, pinch to zoom"),
-            L("TODO: Long-press for the context action"),
-        ]
     }
 }
 #endif

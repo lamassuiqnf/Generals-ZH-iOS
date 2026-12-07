@@ -47,9 +47,35 @@ extension Bundle {
     }()
 }
 
+// GeneralsX @feature iOS launcher 07/12/2026 (Ahmed Hasanen) The launcher speaks the language chosen
+// for the game (GameLanguage, GXExtras.swift), not the phone's: Resources/launcher-<token>.json maps
+// each English key to its translation. Keys missing there fall back to the string catalog, then to
+// English.
+enum LauncherStrings {
+    private static var cache: [String: [String: String]] = [:]
+    private static let lock = NSLock()
+
+    static func table(_ token: String) -> [String: String] {
+        lock.lock(); defer { lock.unlock() }
+        if let hit = cache[token] { return hit }
+        var table: [String: String] = [:]
+        if token != "english",
+           let url = Bundle.gxLauncher.url(forResource: "launcher-" + token, withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: String] {
+            table = json
+        }
+        cache[token] = table
+        return table
+    }
+}
+
 /// The localized string for an English key.
 func L(_ key: String) -> String {
-    NSLocalizedString(key, tableName: "Localizable", bundle: .gxLauncher, value: key, comment: "")
+    let token = GameLanguage.current
+    if token != "english", let text = LauncherStrings.table(token)[key], !text.isEmpty { return text }
+    if token == "english" { return key }
+    return NSLocalizedString(key, tableName: "Localizable", bundle: .gxLauncher, value: key, comment: "")
 }
 
 /// L() with String(format:) arguments.

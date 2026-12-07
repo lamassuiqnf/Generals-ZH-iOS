@@ -215,6 +215,8 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         SKIP_PRECOMPILE_HEADERS ON)
     target_include_directories(z_generals PRIVATE ${CMAKE_SOURCE_DIR}/Core/Main)
     target_link_libraries(z_generals PRIVATE "-framework UIKit" "-framework Foundation")
+endif()
+
 # GeneralsX @feature iOS port 25/10/2026 Native SwiftUI launcher (ios/Launcher/GXLauncher).
 # Built with SwiftPM into a static library and force-loaded so all Swift metadata survives;
 # SDL3Main.cpp calls gx_launcher_run() before the engine starts. The Swift runtime ships with
@@ -238,7 +240,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     set(GXL_OUT ${GXL_SCRATCH}/out/Products/Release-${GXL_SDK_NAME})
     set(GXL_LIB ${GXL_OUT}/libGXLauncher.a)
     file(GLOB_RECURSE GXL_SOURCES CONFIGURE_DEPENDS
-         ${GXL_DIR}/Package.swift ${GXL_DIR}/Sources/*.swift ${GXL_DIR}/Sources/*.xcstrings ${GXL_DIR}/include/*.h)
+         ${GXL_DIR}/Package.swift ${GXL_DIR}/Sources/*.swift ${GXL_DIR}/Sources/*.xcstrings ${GXL_DIR}/Sources/*.json ${GXL_DIR}/include/*.h)
     add_custom_command(
         OUTPUT ${GXL_LIB}
         COMMAND swift build -c release --product GXLauncher

@@ -190,8 +190,16 @@ public enum LaunchPlanBuilder {
     /// Documents (`externalFolder`, already opened and checked by the caller) > the bundle.
     public static func gameDataSource(paths: LauncherPaths, externalFolder: URL?) -> GameDataSource? {
         if let externalFolder { return .external(externalFolder) }
-        if FileManager.default.fileExists(atPath: paths.bundledGameData.path) { return .bundled(paths.bundledGameData) }
+        if hasBundledGame(paths: paths) { return .bundled(paths.bundledGameData) }
         return nil
+    }
+
+    // GeneralsX @feature iOS built-in game data 07/12/2026 (Ahmed Hasanen) The published IPA always
+    // carries an (empty) GameData folder that players fill with their own Zero Hour files before
+    // installing; it only counts as game data once INIZH.big is in it (same rule as SDL3Main.cpp).
+    public static func hasBundledGame(paths: LauncherPaths) -> Bool {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: paths.bundledGameData.path)) ?? []
+        return names.contains { $0.caseInsensitiveCompare("INIZH.big") == .orderedSame }
     }
 
     /// Everything the engine gets, from what is on disk now.
@@ -220,7 +228,11 @@ public enum LaunchPlanBuilder {
         env.append((audioCategoryVariable, preferences.playSoundInSilentMode ? "playback" : "ambient"))
         let fps = FrameRate.effective(preferences.frameRate, maximumFramesPerSecond: maximumFramesPerSecond)
         env.append((FrameRate.variable, String(fps)))
-        if supportFallback {
+        // GeneralsX @tweak iOS port 07/12/2026 (Ahmed Hasanen) Game data built into the app is
+        // read-only, so the engine always takes the bundle's fonts and dxvk.conf with it.
+        var bundledSource = false
+        if case .bundled? = gameDataSource(paths: paths, externalFolder: externalFolder) { bundledSource = true }
+        if supportFallback || bundledSource {
             env.append((bundledFontsVariable, paths.bundledSupport.appendingPathComponent("fonts").path))
             env.append((dxvkConfigVariable, paths.bundledSupport.appendingPathComponent("dxvk.conf").path))
         }

@@ -155,6 +155,11 @@ enum LauncherRunner {
             log("unsetenv \(name) (set by an earlier run, no longer applies)")
         }
         configureAudioSession(playInSilentMode: prefs.playSoundInSilentMode)
+        // GeneralsX @feature iOS launcher 07/12/2026 (Ahmed Hasanen) Game text language and
+        // Community Patch 2, chosen on Home.
+        GameLanguage.apply(dataFolder: outcome.source?.url)
+        CommunityPatch.apply()
+        log("community patch: \(CommunityPatch.enabled && CommunityPatch.bundled != nil ? "on" : "off")")
         for (name, value) in outcome.plan.environment {
             log("setenv \(name)=\(value)")
         }
