@@ -517,6 +517,7 @@ int main(int argc, char* argv[])
 			static int s_logFd = -1;
 			s_logFd = open(diagPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 			if (s_logFd >= 0) {
+				GX_InstallIOSCrashHandler(s_logFd);  // GeneralsX @feature iOS 07/12/2026 crash call stacks into this log
 				static size_t s_logWritten = 0;
 				FILE *sink = funopen(nullptr,
 					nullptr,

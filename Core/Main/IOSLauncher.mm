@@ -27,7 +27,73 @@
 #import <UIKit/UIKit.h>
 #import <CommonCrypto/CommonDigest.h>
 #include <stdlib.h>
+#include <signal.h>
+#include <unistd.h>
+#include <execinfo.h>
+#include <exception>
 #include "IOSLauncher.h"
+
+// ---------------------------------------------------------------------------------------------
+// Crash recorder
+// ---------------------------------------------------------------------------------------------
+static int s_gxCrashFd = -1;
+
+static void GXCrashWrite(const char *text)
+{
+	if (s_gxCrashFd >= 0 && text != nullptr) {
+		write(s_gxCrashFd, text, strlen(text));
+	}
+}
+
+static void GXCrashBacktrace(void)
+{
+	void *frames[96];
+	int n = backtrace(frames, 96);
+	if (s_gxCrashFd >= 0) {
+		backtrace_symbols_fd(frames, n, s_gxCrashFd);
+	}
+}
+
+static void GXSignalHandler(int sig)
+{
+	// async-signal-safe only: write(), backtrace(), backtrace_symbols_fd()
+	char line[96];
+	const char *name = sig == SIGSEGV ? "SIGSEGV" : sig == SIGBUS ? "SIGBUS" : sig == SIGABRT ? "SIGABRT"
+	                 : sig == SIGILL ? "SIGILL" : sig == SIGFPE ? "SIGFPE" : sig == SIGTRAP ? "SIGTRAP" : "signal";
+	snprintf(line, sizeof(line), "\nFATAL: crashed with %s (%d). Call stack:\n", name, sig);
+	GXCrashWrite(line);
+	GXCrashBacktrace();
+	GXCrashWrite("FATAL: end of call stack\n");
+	signal(sig, SIG_DFL);
+	raise(sig);
+}
+
+static void GXObjCExceptionHandler(NSException *e)
+{
+	NSString *msg = [NSString stringWithFormat:@"\nFATAL: uncaught Objective-C exception %@: %@\n%@\n",
+	                 e.name, e.reason, [e.callStackSymbols componentsJoinedByString:@"\n"]];
+	GXCrashWrite(msg.UTF8String);
+}
+
+static void GXTerminateHandler(void)
+{
+	GXCrashWrite("\nFATAL: std::terminate (uncaught C++ exception). Call stack:\n");
+	GXCrashBacktrace();
+	signal(SIGABRT, SIG_DFL);
+	abort();
+}
+
+void GX_InstallIOSCrashHandler(int logFd)
+{
+	s_gxCrashFd = logFd;
+	const int sigs[] = { SIGSEGV, SIGBUS, SIGABRT, SIGILL, SIGFPE, SIGTRAP };
+	for (int sig : sigs) {
+		signal(sig, GXSignalHandler);
+	}
+	NSSetUncaughtExceptionHandler(&GXObjCExceptionHandler);
+	std::set_terminate(GXTerminateHandler);
+	GXCrashWrite("INFO: crash recorder installed\n");
+}
 
 // ---------------------------------------------------------------------------------------------
 // Constants (mirroring GeneralsOnlineSession.java / GeneralsOnlineActivity.java / SetupActivity)
@@ -126,18 +192,41 @@ static NSDictionary<NSString *, NSString *> *GXReadMarker(void)
 	return m;
 }
 
+// JSON from the server may carry null (NSNull) or numbers where strings are expected; sending
+// -length / -intValue to NSNull throws. Read every field through these.
+static NSString *GXJStr(NSDictionary *json, NSString *key)
+{
+	id v = [json isKindOfClass:NSDictionary.class] ? json[key] : nil;
+	if ([v isKindOfClass:NSString.class]) return v;
+	if ([v isKindOfClass:NSNumber.class]) return [v stringValue];
+	return @"";
+}
+
+static long long GXJInt(NSDictionary *json, NSString *key, long long fallback)
+{
+	id v = [json isKindOfClass:NSDictionary.class] ? json[key] : nil;
+	if ([v isKindOfClass:NSNumber.class] || [v isKindOfClass:NSString.class]) return [v longLongValue];
+	return fallback;
+}
+
+static BOOL GXJBool(NSDictionary *json, NSString *key)
+{
+	id v = [json isKindOfClass:NSDictionary.class] ? json[key] : nil;
+	return ([v isKindOfClass:NSNumber.class] || [v isKindOfClass:NSString.class]) && [v boolValue];
+}
+
 static void GXWriteMarker(NSDictionary *json)
 {
 	NSMutableString *s = [NSMutableString string];
-	[s appendFormat:@"session_token=%@\n", json[@"session_token"] ?: @""];
-	[s appendFormat:@"user_id=%@\n", json[@"user_id"] ?: @"-1"];
-	[s appendFormat:@"display_name=%@\n", json[@"display_name"] ?: @""];
-	[s appendFormat:@"ws_uri=%@\n", json[@"ws_uri"] ?: @""];
+	[s appendFormat:@"session_token=%@\n", GXJStr(json, @"session_token")];
+	[s appendFormat:@"user_id=%@\n", @(GXJInt(json, @"user_id", -1))];
+	[s appendFormat:@"display_name=%@\n", GXJStr(json, @"display_name")];
+	[s appendFormat:@"ws_uri=%@\n", GXJStr(json, @"ws_uri")];
 	[s appendFormat:@"machine_guid=%@\n", GXInstallId()];
 	[s appendFormat:@"mac_addr=%@\n", GXSyntheticMac()];
 	[s appendFormat:@"vol_serial=%@\n", GXSyntheticVolumeSerial()];
-	NSString *refresh = json[@"refresh_token"];
-	if ([refresh isKindOfClass:NSString.class] && refresh.length > 0) {
+	NSString *refresh = GXJStr(json, @"refresh_token");
+	if (refresh.length > 0) {
 		[s appendFormat:@"refresh_token=%@\n", refresh];
 	}
 	[s writeToFile:GXMarkerPath() atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -146,9 +235,21 @@ static void GXWriteMarker(NSDictionary *json)
 // ---------------------------------------------------------------------------------------------
 // Game data + languages
 // ---------------------------------------------------------------------------------------------
+// Never hand NSFileManager a nil path: on a fresh install (no game data yet) folders like
+// Documents/data do not exist, and listing a nil path throws -- that killed the launcher on
+// first start. Missing or unreadable folders simply list as empty.
+static NSArray<NSString *> *GXListDir(NSString *dir)
+{
+	if (dir.length == 0) return @[];
+	BOOL isDir = NO;
+	if (![[NSFileManager defaultManager] fileExistsAtPath:dir isDirectory:&isDir] || !isDir) return @[];
+	NSArray *entries = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:dir error:nil];
+	return entries ?: @[];
+}
+
 static NSString *GXFindCaseInsensitive(NSString *dir, NSString *name)
 {
-	for (NSString *entry in [[NSFileManager defaultManager] contentsOfDirectoryAtPath:dir error:nil]) {
+	for (NSString *entry in GXListDir(dir)) {
 		if ([entry caseInsensitiveCompare:name] == NSOrderedSame) {
 			return [dir stringByAppendingPathComponent:entry];
 		}
@@ -184,7 +285,7 @@ static NSArray<NSString *> *GXInstalledLanguages(void)
 {
 	NSMutableOrderedSet *found = [NSMutableOrderedSet orderedSet];
 	NSString *docs = GXDocumentsDir();
-	for (NSString *entry in [[NSFileManager defaultManager] contentsOfDirectoryAtPath:docs error:nil]) {
+	for (NSString *entry in GXListDir(docs)) {
 		NSString *lower = entry.lowercaseString;
 		if ([lower hasSuffix:@"zh.big"] && lower.length > 6) {
 			NSString *token = [lower substringToIndex:lower.length - 6];
@@ -198,7 +299,7 @@ static NSArray<NSString *> *GXInstalledLanguages(void)
 		}
 	}
 	NSString *dataDir = GXFindCaseInsensitive(docs, @"data");
-	for (NSString *sub in [[NSFileManager defaultManager] contentsOfDirectoryAtPath:dataDir error:nil]) {
+	for (NSString *sub in GXListDir(dataDir)) {
 		NSString *subPath = [dataDir stringByAppendingPathComponent:sub];
 		if (GXFindCaseInsensitive(subPath, @"generals.str") || GXFindCaseInsensitive(subPath, @"generals.csf")) {
 			[found addObject:sub.lowercaseString];
@@ -650,7 +751,7 @@ static void GXOpenURL(NSString *s)
 	                                     cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:10];
 	[[NSURLSession.sharedSession dataTaskWithRequest:req completionHandler:^(NSData *data, NSURLResponse *resp, NSError *err) {
 		id json = data.length ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
-		NSString *code = [json isKindOfClass:NSDictionary.class] && [json[@"success"] boolValue] ? json[@"login_code"] : nil;
+		NSString *code = GXJBool(json, @"success") ? GXJStr(json, @"login_code") : nil;
 		dispatch_async(dispatch_get_main_queue(), ^{
 			if (![code isKindOfClass:NSString.class] || code.length == 0) {
 				self->_signInButton.enabled = YES;
@@ -681,15 +782,15 @@ static void GXOpenURL(NSString *s)
 			return;
 		}
 		if (status == 423) {
-			NSString *reason = json[@"ban_reason"];
+			NSString *reason = GXJStr(json, @"ban_reason");
 			[self stopPolling:[NSString stringWithFormat:@"This account is banned from GeneralsOnline.%@",
-			                   [reason length] ? [@"\n" stringByAppendingString:reason] : @""]];
+			                   reason.length ? [@"\n" stringByAppendingString:reason] : @""]];
 			return;
 		}
-		if ([json[@"result"] intValue] == 1) {
+		if (GXJInt(json, @"result", -1) == 1) {
 			GXWriteMarker(json);
 			[self stopPolling:nil];
-			[self toast:@"Signed in" message:[NSString stringWithFormat:@"Welcome, %@!", json[@"display_name"] ?: @"Commander"]];
+			[self toast:@"Signed in" message:[NSString stringWithFormat:@"Welcome, %@!", GXJStr(json, @"display_name").length ? GXJStr(json, @"display_name") : @"Commander"]];
 			return;
 		}
 		if (++self->_pollAttempt >= kPollMaxAttempts) {
@@ -725,7 +826,7 @@ static void GXOpenURL(NSString *s)
 	NSString *refresh = GXReadMarker()[@"refresh_token"];
 	if (refresh.length == 0) return;
 	GXPostJSON(@"LoginWithToken", GXIdentityBody(), refresh, ^(NSInteger status, NSDictionary *json, NSString *error) {
-		if (json != nil && [json[@"result"] intValue] == 1) {
+		if (json != nil && GXJInt(json, @"result", -1) == 1) {
 			GXWriteMarker(json);
 			[self refreshOnlineStatus];
 		}
@@ -739,6 +840,8 @@ static void GXOpenURL(NSString *s)
 void GX_RunIOSLauncher(void)
 {
 	@autoreleasepool {
+		fprintf(stderr, "INFO: iOS launcher: showing (game data %s)\n", GXHasGameData() ? "found" : "MISSING");
+		fflush(stderr);
 		GXLauncherViewController *vc = [GXLauncherViewController new];
 		UIWindowScene *scene = nil;
 		for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
@@ -761,5 +864,7 @@ void GX_RunIOSLauncher(void)
 		[vc dismissViewControllerAnimated:NO completion:nil];
 		window.hidden = YES;
 		window.rootViewController = nil;
+		fprintf(stderr, "INFO: iOS launcher: closed, starting engine (text language %s)\n", getenv("GENERALSX_TEXT_LANGUAGE") ? getenv("GENERALSX_TEXT_LANGUAGE") : "?");
+		fflush(stderr);
 	}
 }

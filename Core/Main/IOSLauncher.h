@@ -39,6 +39,11 @@ void GX_RunIOSLauncher(void);
 // Shared with GeneralsOnline_AndroidGlue.cpp so launcher and engine agree.
 const char *GX_IOSOnlineStorageDir(void);
 
+// Records fatal signals, uncaught Objective-C exceptions and std::terminate (with a call
+// stack) into the already-open diagnostic log (Documents/generals-stderr.log), so a crash on
+// a player's device can be diagnosed from the file they can send from the Files app.
+void GX_InstallIOSCrashHandler(int logFd);
+
 #ifdef __cplusplus
 }
 #endif
