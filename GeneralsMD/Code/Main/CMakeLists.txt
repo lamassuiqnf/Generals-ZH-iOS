@@ -246,7 +246,12 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
         COMMAND swift build -c release --product GXLauncher
                 --triple ${GXL_TRIPLE} --sdk ${GXL_SDK} --scratch-path ${GXL_SCRATCH}
                 -Xswiftc -file-prefix-map -Xswiftc $ENV{HOME}=~
+        # GeneralsX @build iOS port 07/12/2026 (Ahmed Hasanen) Xcode 26's SwiftPM (native build
+        # system) writes <scratch>/<triple>/release, the swiftbuild system out/Products/...: put
+        # the library and its resource bundle where the link and packaging expect them.
+        COMMAND sh ${CMAKE_SOURCE_DIR}/scripts/build/ios/collect-gxlauncher.sh ${GXL_SCRATCH} ${GXL_OUT}
         WORKING_DIRECTORY ${GXL_DIR}
+        VERBATIM
         DEPENDS ${GXL_SOURCES}
         COMMENT "Building the GXLauncher Swift package (${GXL_TRIPLE})")
     add_custom_target(gxlauncher_build DEPENDS ${GXL_LIB})
