@@ -164,7 +164,8 @@ enum LauncherRunner {
         GameLanguage.apply(dataFolder: outcome.source?.url)
         CommunityPatch.apply()
         // GeneralsX @feature iOS launcher 08/12/2026 The mods switched on in Mods (mods_active.txt).
-        let modFolders = ModStore.writeActiveList(paths: paths)
+        let modFolders = ModStore.writeActiveList(paths: paths,
+                                                  extraFolders: GameLanguage.activeVoiceFolder.map { [$0] } ?? [])
         log("mods: \(modFolders.isEmpty ? "none" : modFolders.map(\.lastPathComponent).joined(separator: ", "))")
         log("community patch: \(CommunityPatch.enabled && CommunityPatch.bundled != nil ? "on" : "off")")
         for (name, value) in outcome.plan.environment {

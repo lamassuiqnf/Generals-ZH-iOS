@@ -103,6 +103,26 @@ enum GameLanguage {
         return found + packs.sorted()
     }
 
+    // GeneralsX @feature iOS launcher 08/12/2026 (Ahmed Hasanen) Voice packs, tied to the game language.
+    // The .big files of a language's voices (AudioEnglishZH / SpeechEnglishZH / EnglishZH / W3DEnglishZH
+    // with that language's sounds, as voice-pack makers ship them) live in Languages/<lang>/ in the
+    // game folder, or in Documents/Languages/<lang>/. Two folders down, so the game's own archive
+    // search never loads them by itself; on Play the chosen language's folder is mounted over the
+    // game's archives through mods_active.txt (ModStore), and the English files stay untouched.
+    static func voiceFolder(_ token: String, dataFolder: URL?) -> URL? {
+        let roots = [dataFolder.flatMap { find("Languages", in: $0) }, find("Languages", in: documentsDir)]
+        for root in roots.compactMap({ $0 }) {
+            guard let dir = find(token, in: root),
+                  let files = try? FileManager.default.contentsOfDirectory(atPath: dir.path),
+                  files.contains(where: { $0.lowercased().hasSuffix(".big") }) else { continue }
+            return dir
+        }
+        return nil
+    }
+
+    /// The voice folder chosen on the last Play (nil: the game's own voices).
+    static private(set) var activeVoiceFolder: URL?
+
     /// Exports the choice for the engine (called on Play).
     static func apply(dataFolder: URL?) {
         var token = current
@@ -113,7 +133,8 @@ enum GameLanguage {
         } else {
             unsetenv("GENERALSX_TEXT_FILE")
         }
-        FileHandle.standardError.write("INFO: launcher: text language \(token)\n".data(using: .utf8)!)
+        activeVoiceFolder = token == "english" ? nil : voiceFolder(token, dataFolder: dataFolder)
+        FileHandle.standardError.write("INFO: launcher: text language \(token), voices \(activeVoiceFolder?.path ?? "game default")\n".data(using: .utf8)!)
     }
 }
 

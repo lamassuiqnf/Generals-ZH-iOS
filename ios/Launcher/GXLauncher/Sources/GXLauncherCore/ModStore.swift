@@ -110,11 +110,13 @@ public enum ModStore {
 
     /// Prepares the enabled mods (.gib renamed, loose files packed) and writes mods_active.txt, or
     /// deletes it when no mod is on. Returns the folders written, highest priority first.
+    /// `extraFolders` (a voice pack) are mounted below every mod and need no profile of their own.
     @discardableResult
-    public static func writeActiveList(paths: LauncherPaths, defaults: UserDefaults = .standard) -> [URL] {
+    public static func writeActiveList(paths: LauncherPaths, extraFolders: [URL] = [],
+                                       defaults: UserDefaults = .standard) -> [URL] {
         let enabled = list(paths: paths, defaults: defaults).filter(\.enabled)
         let out = paths.settingsFile(activeListName)
-        guard !enabled.isEmpty else {
+        guard !enabled.isEmpty || !extraFolders.isEmpty else {
             try? FileManager.default.removeItem(at: out)
             return []
         }
@@ -122,13 +124,16 @@ public enum ModStore {
             renameGibArchives(in: mod.folder)
             try? ensurePacked(mod.folder)
         }
-        var text = "#profile \(profileName(enabled.map(\.name)))\n"
+        var text = enabled.isEmpty ? "" : "#profile \(profileName(enabled.map(\.name)))\n"
         for mod in enabled {
             text += mod.folder.path + "/\n"
         }
+        for folder in extraFolders {
+            text += folder.path + "/\n"
+        }
         try? FileManager.default.createDirectory(at: paths.settingsDir, withIntermediateDirectories: true)
         try? text.write(to: out, atomically: true, encoding: .utf8)
-        return enabled.map(\.folder)
+        return enabled.map(\.folder) + extraFolders
     }
 
     static func profileName(_ names: [String]) -> String {
