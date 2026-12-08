@@ -35,6 +35,17 @@ if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "iOS")
         string(REPLACE "CMAKE_SYSTEM_NAME MATCHES Darwin" "CMAKE_SYSTEM_NAME MATCHES \"Darwin|iOS\"" gx_text "${gx_text}")
         file(WRITE "${SOURCE_PATH}/${gx_file}" "${gx_text}")
     endforeach()
+    # Plat_IsInDebugSession() covers macOS but not iOS (IsIOS(), not IsOSX(), on a device), and
+    # ends in #error "HALP" there. No debugger check on iOS: report "not being debugged".
+    set(gx_old "#elif IsPlaystation()\n\t// NDA material")
+    set(gx_new "#elif IsIOS() || IsTVOS()\n\treturn false;\n${gx_old}")
+    file(READ "${SOURCE_PATH}/src/tier0/dbg.cpp" gx_text)
+    string(FIND "${gx_text}" "${gx_old}" gx_at)
+    if(gx_at EQUAL -1)
+        message(FATAL_ERROR "GNS dbg.cpp: Plat_IsInDebugSession branch not found, update the iOS fix")
+    endif()
+    string(REPLACE "${gx_old}" "${gx_new}" gx_text "${gx_text}")
+    file(WRITE "${SOURCE_PATH}/src/tier0/dbg.cpp" "${gx_text}")
 endif()
 
 vcpkg_check_features(
