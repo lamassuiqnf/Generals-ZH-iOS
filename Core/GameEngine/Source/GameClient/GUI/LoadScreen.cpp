@@ -1986,6 +1986,18 @@ void GameSpyLoadScreen::processProgress(Int playerId, Int percentage)
 		return;
 	}
 	//DEBUG_LOG(("Percentage %d was passed in for Player %d (in loadscreen position %d)", percentage, playerId, m_playerLookup[playerId]));
+	// GeneralsX @feature iOS port 08/12/2026 Online load progress per player, every 10%, so a match that
+	// never starts shows in the log which player it is waiting for.
+	{
+		static Int s_lastLogged[MAX_SLOTS] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+		if (percentage / 10 != s_lastLogged[playerId] / 10 || s_lastLogged[playerId] < 0)
+		{
+			s_lastLogged[playerId] = percentage;
+			fprintf(stderr, "[gxload] online load: player %d at %d%%\n", playerId, percentage);
+		}
+		if (percentage >= 100)
+			s_lastLogged[playerId] = -1;
+	}
 	if(m_progressBars[m_playerLookup[playerId]])
 		GadgetProgressBarSetProgress(m_progressBars[m_playerLookup[playerId]], percentage );
 }

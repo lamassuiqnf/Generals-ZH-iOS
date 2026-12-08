@@ -29,6 +29,11 @@
 #include <unistd.h>
 #include <execinfo.h>
 #include <exception>
+#include <atomic>
+#include <thread>
+#include <chrono>
+#include <pthread.h>
+#include <time.h>
 #include "IOSLauncher.h"
 #include "IOSLauncherStrings.h"
 
@@ -80,6 +85,62 @@ static void GXTerminateHandler(void)
 	GXCrashBacktrace();
 	signal(SIGABRT, SIG_DFL);
 	abort();
+}
+
+// GeneralsX @feature iOS port 08/12/2026 Stall watchdog. A freeze leaves nothing in the log -- the game
+// loop simply stops. The loop ticks GX_IOSWatchdogTick() from SDL3GameEngine::serviceWindowsOS() (the
+// load screen pumps it too); a background thread notices when the ticks stop for 8 seconds and
+// signals the main thread, whose handler writes the main thread's call stack into the log. At most
+// three stacks per stall (8 s, 28 s, 48 s), so a long freeze still says where it is stuck.
+static std::atomic<int64_t> s_gxWatchdogLastTickMs{0};
+static pthread_t s_gxWatchdogMainThread;
+static std::atomic<bool> s_gxWatchdogStarted{false};
+
+static int64_t GXNowMs(void)
+{
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+static void GXWatchdogSignalHandler(int)
+{
+	char line[128];
+	const int64_t stalled = GXNowMs() - s_gxWatchdogLastTickMs.load();
+	snprintf(line, sizeof(line), "\n[watchdog] game loop stalled for %lld ms. Main thread call stack:\n", (long long)stalled);
+	GXCrashWrite(line);
+	GXCrashBacktrace();
+	GXCrashWrite("[watchdog] end of call stack\n");
+}
+
+extern "C" void GX_IOSWatchdogTick(void)
+{
+	s_gxWatchdogLastTickMs.store(GXNowMs());
+	bool expected = false;
+	if (!s_gxWatchdogStarted.compare_exchange_strong(expected, true))
+		return;
+	s_gxWatchdogMainThread = pthread_self();
+	signal(SIGUSR2, GXWatchdogSignalHandler);
+	std::thread([]() {
+		int64_t reportedForTick = -1;
+		int reports = 0;
+		for (;;) {
+			std::this_thread::sleep_for(std::chrono::seconds(1));
+			if (UIApplication.sharedApplication.applicationState == UIApplicationStateBackground)
+				continue;
+			const int64_t last = s_gxWatchdogLastTickMs.load();
+			const int64_t stalled = GXNowMs() - last;
+			if (last != reportedForTick) {
+				reportedForTick = last;
+				reports = 0;
+			}
+			if (reports < 3 && stalled >= 8000 + 20000LL * reports) {
+				++reports;
+				pthread_kill(s_gxWatchdogMainThread, SIGUSR2);
+			}
+		}
+	}).detach();
+	GXCrashWrite("INFO: stall watchdog running\n");
 }
 
 void GX_InstallIOSCrashHandler(int logFd)

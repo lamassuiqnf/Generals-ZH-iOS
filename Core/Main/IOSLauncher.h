@@ -44,6 +44,10 @@ const char *GX_IOSOnlineStorageDir(void);
 // a player's device can be diagnosed from the file they can send from the Files app.
 void GX_InstallIOSCrashHandler(int logFd);
 
+// Called once per pass of the game loop; when the calls stop for 8 seconds the main thread's
+// call stack is written to the log (see IOSLauncher.mm).
+void GX_IOSWatchdogTick(void);
+
 #ifdef __cplusplus
 }
 #endif

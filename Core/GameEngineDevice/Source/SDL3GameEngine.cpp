@@ -2787,8 +2787,18 @@ void SDL3GameEngine::reset(void)
 /**
  * From GameEngine: update() - per-frame update
  */
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+extern "C" void GX_IOSWatchdogTick(void);  // Core/Main/IOSLauncher.mm: stall watchdog
+#endif
+
 void SDL3GameEngine::update(void)
 {
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	GX_IOSWatchdogTick();
+#endif
 	pollSDL3Events();
 #if defined(SAGE_MOBILE_PLATFORM)
 	// Pause sim + render while backgrounded OR inactive (see mobileLifecycleWatcher).
@@ -2876,8 +2886,18 @@ void SDL3GameEngine::execute(void)
  * From GameEngine: serviceWindowsOS() - native OS service
  * On Linux, process SDL3 events
  */
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+extern "C" void GX_IOSWatchdogTick(void);  // Core/Main/IOSLauncher.mm
+#endif
+
 void SDL3GameEngine::serviceWindowsOS(void)
 {
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+	GX_IOSWatchdogTick();
+#endif
 	pollSDL3Events();
 }
 
