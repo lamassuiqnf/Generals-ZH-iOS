@@ -14,6 +14,11 @@ on:
         description: "Also publish the IPA as a GitHub pre-release"
         type: boolean
         default: false
+      brand:
+        description: "Developer credits shown in the app"
+        type: choice
+        options: [hmdev, casper]
+        default: hmdev
   push:
     branches: [ios-go]
     paths-ignore:
@@ -104,6 +109,11 @@ jobs:
           ls -la "$SDK/include" | head
           echo "VULKAN_SDK=$SDK" >> "$GITHUB_ENV"
 
+      - name: Apply brand
+        run: |
+          chmod +x scripts/build/ios/apply-brand.sh
+          ./scripts/build/ios/apply-brand.sh "${{ inputs.brand || 'hmdev' }}"
+
       - name: Restore vcpkg binary cache
         uses: actions/cache@v4
         with:
@@ -134,7 +144,7 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: GeneralsZH-iOS-ipa
+          name: GeneralsZH-iOS-ipa-${{ inputs.brand || 'hmdev' }}
           path: |
             build/ios-ipa/*.ipa
             scripts/build/ios/Add-GameData-To-IPA.ps1
