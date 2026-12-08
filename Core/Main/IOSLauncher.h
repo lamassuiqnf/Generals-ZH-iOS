@@ -48,6 +48,11 @@ void GX_InstallIOSCrashHandler(int logFd);
 // call stack is written to the log (see IOSLauncher.mm).
 void GX_IOSWatchdogTick(void);
 
+// GeneralsX @feature iOS port 08/12/2026 When GX_LOG_STREAM holds "host" or "host:port" (set by the
+// launcher's "Send log to PC"), a background thread sends the log file at logPath to that address
+// over TCP as it grows, reconnecting when the PC side restarts. Default port 7878.
+void GX_StartIOSLogStream(const char *logPath);
+
 #ifdef __cplusplus
 }
 #endif

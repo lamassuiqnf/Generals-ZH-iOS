@@ -603,6 +603,7 @@ int main(int argc, char* argv[])
 			s_logFd = open(diagPath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
 			if (s_logFd >= 0) {
 				GX_InstallIOSCrashHandler(s_logFd);  // GeneralsX @feature iOS 07/12/2026 crash call stacks into this log
+				GX_StartIOSLogStream(diagPath);  // GeneralsX @feature iOS 08/12/2026 live log to a PC (GX_LOG_STREAM)
 				static size_t s_logWritten = 0;
 				FILE *sink = funopen(nullptr,
 					nullptr,

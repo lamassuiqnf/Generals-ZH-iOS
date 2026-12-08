@@ -68,6 +68,9 @@ chmod +x "${APP}/${APP_NAME}"
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${VERSION}" "${APP}/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${BUILD_NUMBER}" "${APP}/Info.plist"
+# "Send log to PC" (Tools) connects to a PC on the local network; iOS asks once with this text.
+/usr/libexec/PlistBuddy -c "Delete :NSLocalNetworkUsageDescription" "${APP}/Info.plist" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'Sends the game log to your PC when Send log to PC is turned on in Tools.'" "${APP}/Info.plist"
 
 mkdir -p "${APP}/Frameworks"
 for lib in \

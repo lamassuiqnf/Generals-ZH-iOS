@@ -34,6 +34,12 @@
 #include <chrono>
 #include <pthread.h>
 #include <time.h>
+#include <fcntl.h>
+#include <string>
+#include <sys/socket.h>
+#include <netdb.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #include "IOSLauncher.h"
 #include "IOSLauncherStrings.h"
 
@@ -999,4 +1005,87 @@ void GX_RunIOSLauncher(void)
 		        lang ? lang : "?", pack ? ", pack " : "", pack ? pack : "");
 		fflush(stderr);
 	}
+}
+
+// GeneralsX @feature iOS port 08/12/2026 (Ahmed Hasanen) Live log to a PC on the same Wi-Fi: reads
+// the log file from its start and sends every byte written to it to GX_LOG_STREAM over TCP, so a
+// freeze can be read on the PC while it happens. Reading the file (rather than hooking stderr)
+// also carries the crash handler's and the watchdog's lines, which write the fd directly.
+static bool GXLogStreamSendAll(int sock, const char *buf, size_t len)
+{
+	while (len > 0) {
+		ssize_t n = send(sock, buf, len, 0);
+		if (n <= 0) return false;
+		buf += n;
+		len -= (size_t)n;
+	}
+	return true;
+}
+
+static int GXLogStreamConnect(const std::string &host, const std::string &port)
+{
+	struct addrinfo hints = {};
+	hints.ai_family = AF_UNSPEC;
+	hints.ai_socktype = SOCK_STREAM;
+	struct addrinfo *res = nullptr;
+	if (getaddrinfo(host.c_str(), port.c_str(), &hints, &res) != 0 || res == nullptr) return -1;
+	int sock = -1;
+	for (struct addrinfo *ai = res; ai != nullptr; ai = ai->ai_next) {
+		sock = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+		if (sock < 0) continue;
+		int one = 1;
+		setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
+		setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+		if (connect(sock, ai->ai_addr, ai->ai_addrlen) == 0) break;
+		close(sock);
+		sock = -1;
+	}
+	freeaddrinfo(res);
+	return sock;
+}
+
+void GX_StartIOSLogStream(const char *logPath)
+{
+	const char *target = getenv("GX_LOG_STREAM");
+	if (target == nullptr || target[0] == '\0' || logPath == nullptr) return;
+	std::string spec(target);
+	std::string host = spec;
+	std::string port = "7878";
+	size_t colon = spec.rfind(':');
+	if (colon != std::string::npos && spec.find(':') == colon) {  // one colon: host:port (not IPv6)
+		host = spec.substr(0, colon);
+		port = spec.substr(colon + 1);
+	}
+	std::string path(logPath);
+	std::thread([host, port, path]() {
+		pthread_setname_np("gx-logstream");
+		int fd = -1;
+		while (fd < 0) {
+			fd = open(path.c_str(), O_RDONLY);
+			if (fd < 0) std::this_thread::sleep_for(std::chrono::milliseconds(500));
+		}
+		char buf[16384];
+		for (;;) {
+			int sock = GXLogStreamConnect(host, port);
+			if (sock < 0) {
+				std::this_thread::sleep_for(std::chrono::seconds(2));
+				continue;
+			}
+			// Every (re)connection starts from the top, so the PC always holds the whole log.
+			lseek(fd, 0, SEEK_SET);
+			char hello[256];
+			snprintf(hello, sizeof(hello), "===== GeneralsZH iOS live log (%s) =====\n", path.c_str());
+			bool ok = GXLogStreamSendAll(sock, hello, strlen(hello));
+			while (ok) {
+				ssize_t n = read(fd, buf, sizeof(buf));
+				if (n > 0) {
+					ok = GXLogStreamSendAll(sock, buf, (size_t)n);
+				} else {
+					std::this_thread::sleep_for(std::chrono::milliseconds(200));
+				}
+			}
+			close(sock);
+			std::this_thread::sleep_for(std::chrono::seconds(1));
+		}
+	}).detach();
 }

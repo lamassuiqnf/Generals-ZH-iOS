@@ -26,6 +26,9 @@ import GXLauncherCore
 
 struct ToolsView: View {
     @ObservedObject var model: LauncherModel
+    // GeneralsX @feature iOS launcher 08/12/2026 (Ahmed Hasanen) "Send log to PC": the engine streams
+    // its log over Wi-Fi to this address (GX_LOG_STREAM, see LauncherRunner and IOSLauncher.mm).
+    @AppStorage("gx_log_stream") private var logStreamAddress = ""
 
     var body: some View {
         Form {
@@ -46,6 +49,18 @@ struct ToolsView: View {
                 }
             } header: {
                 Text(L("Logs"))
+            }
+
+            Section {
+                TextField(L("PC address, e.g. 192.168.1.20"), text: $logStreamAddress)
+                    .keyboardType(.numbersAndPunctuation)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .font(.body.monospaced())
+            } header: {
+                Text(L("Send log to PC"))
+            } footer: {
+                Text(L("While the game runs, its log is sent live over Wi-Fi to a PC on the same network running the log receiver (port 7878). Leave empty to turn off."))
             }
 
             Section {

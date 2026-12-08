@@ -167,6 +167,15 @@ enum LauncherRunner {
         let modFolders = ModStore.writeActiveList(paths: paths,
                                                   extraFolders: GameLanguage.activeVoiceFolder.map { [$0] } ?? [])
         log("mods: \(modFolders.isEmpty ? "none" : modFolders.map(\.lastPathComponent).joined(separator: ", "))")
+        // GeneralsX @feature iOS launcher 08/12/2026 Live log to a PC (Tools > Send log to PC).
+        let logStream = (UserDefaults.standard.string(forKey: "gx_log_stream") ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if logStream.isEmpty {
+            unsetenv("GX_LOG_STREAM")
+        } else {
+            setenv("GX_LOG_STREAM", logStream, 1)
+            log("log stream to \(logStream)")
+        }
         log("community patch: \(CommunityPatch.enabled && CommunityPatch.bundled != nil ? "on" : "off")")
         for (name, value) in outcome.plan.environment {
             log("setenv \(name)=\(value)")
