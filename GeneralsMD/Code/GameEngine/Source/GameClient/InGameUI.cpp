@@ -4588,6 +4588,12 @@ void InGameUI::postDraw()
 //		Int namedTimerCount = 0;
 		Bool reverseXDir = (m_namedTimerPosition.x >= 0.5f);
 		Int startX = (Int)(m_namedTimerPosition.x * TheDisplay->getWidth());
+		// GeneralsX @bugfix iOS port 08/12/2026 At 5% of the width the timers sat under the Dynamic
+		// Island (about 6.5% on an iPhone held sideways): keep them inside the safe area.
+		if (reverseXDir)
+			startX = min(startX, (Int)TheDisplay->getWidth() - GXSafeArea::rightPx());
+		else
+			startX = max(startX, GXSafeArea::leftPx() + 4);
 		Int startY = (Int)(m_namedTimerPosition.y * TheDisplay->getHeight());
 		Color bgColor = GameMakeColor( 0, 0, 0, 255 );
 		for (NamedTimerMapIt mapIt = m_namedTimers.begin(); mapIt != m_namedTimers.end(); ++mapIt)
@@ -5113,6 +5119,9 @@ void InGameUI::militarySubtitle( const AsciiString& label, Int duration )
 	m_militarySubtitle->blockBeginFrame = currLogicFrame;
 	m_militarySubtitle->lifetime = messageTimeout;
 	m_militarySubtitle->blockPos.x =  m_militarySubtitle->position.x = m_militaryCaptionPosition.x * multiplier.x;
+	// GeneralsX @bugfix iOS port 08/12/2026 Clear of the Dynamic Island / notch on the left, like the
+	// message list: the caption starts 10 px (of 800) from the screen edge.
+	m_militarySubtitle->blockPos.x = m_militarySubtitle->position.x = m_militarySubtitle->position.x + GXSafeArea::leftPx();
 	m_militarySubtitle->blockPos.y =  m_militarySubtitle->position.y = m_militaryCaptionPosition.y * multiplier.y;
 	// GeneralsX @bugfix Android port 25/10/2026 Above the control bar and the army column's "+". The
 	// caption's place is a fixed point of an 800x600 screen (InGameUI.ini, y 380), right over the
@@ -6999,7 +7008,8 @@ void InGameUI::drawGameTime()
 
 void InGameUI::drawPlayerInfoList()
 {
-	const Int baseX = (Int)(m_playerInfoListPosition.x * TheDisplay->getWidth());
+	// GeneralsX @bugfix iOS port 08/12/2026 The list starts at the left screen edge: inside the safe area.
+	const Int baseX = max((Int)(m_playerInfoListPosition.x * TheDisplay->getWidth()), GXSafeArea::leftPx());
 	const Int baseY = (Int)(m_playerInfoListPosition.y * TheDisplay->getHeight());
 	const Int lineH = m_playerInfoList.labels[PlayerInfoList::LabelType_Team]->getFont()->height;
 	const Int columnGap = static_cast<Int>(lineH * (6.0f / 12.0f) + 0.5f);
