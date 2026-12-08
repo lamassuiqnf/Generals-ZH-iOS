@@ -703,6 +703,18 @@ int main(int argc, char* argv[])
 				fprintf(stderr, "INFO: iOS working directory (Documents): %s\n", docs);
 			}
 		}
+		// GeneralsX @bugfix iOS port 08/12/2026 Load the game archives from the game folder itself. Without
+		// this the archive search tried the executable's folder (the .app) before the working directory,
+		// found the built-in GameData/*.big one level down, and stopped there: GameData/z_Generals (the
+		// original Generals archives Zero Hour builds on) was two levels down and never loaded -- pink
+		// menus, roads and water, and a crash in WaterRenderObjClass::Render when a skirmish started.
+		{
+			char cwd[1024];
+			if (getcwd(cwd, sizeof(cwd)) != nullptr) {
+				setenv("CNC_GENERALS_ZH_PATH", cwd, 0);
+				fprintf(stderr, "INFO: game archives from %s\n", cwd);
+			}
+		}
 
 		if (home != nullptr) {
 			// Keep DXVK's shader cache in Library/Caches: purgeable under
