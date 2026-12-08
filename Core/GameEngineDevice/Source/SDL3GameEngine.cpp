@@ -3041,6 +3041,16 @@ void SDL3GameEngine::pollSDL3Events(void)
 					const WideChar returnCharacter = 0x0D; // VK_RETURN, which GadgetTextEntryInput compares against
 					TheWindowManager->winSendInputMsg(m_TextInputFocusWindow, GWM_IME_CHAR,
 						static_cast<WindowMsgData>(returnCharacter), 0);
+#if defined(SAGE_MOBILE_PLATFORM)
+					// GeneralsX @bugfix iOS port 08/12/2026 Return finishes the entry: put the on-screen
+					// keyboard away. It stayed up after a chat line was sent and covered the lobby's
+					// Start and Back buttons, so the screen looked frozen. The field keeps focus; the
+					// next tap on it opens the keyboard again (updateTextInputState).
+					if (m_IsTextInputActive) {
+						SDL_StopTextInput(m_SDLWindow);
+						m_IsTextInputActive = false;
+					}
+#endif
 				}
 				// Fighter19 pattern: direct addSDLEvent() call
 				// GeneralsX @refactor felipebraz 16/02/2026 Simplified event routing
@@ -3147,6 +3157,16 @@ void SDL3GameEngine::pollSDL3Events(void)
 						BitIsSet(touched->winGetStyle(), GWS_ENTRY_FIELD)) {
 						m_PendingTextInputRearmFrames = 20;
 					}
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+					// GeneralsX @bugfix iOS port 08/12/2026 A tap anywhere but a text field puts the
+					// on-screen keyboard away, as in any iPhone app: in the online lobby it covered
+					// Start and Back and nothing else closed it. Tapping the field brings it back.
+					else if (event.type == SDL_EVENT_FINGER_DOWN && m_IsTextInputActive && m_SDLWindow) {
+						SDL_StopTextInput(m_SDLWindow);
+						m_IsTextInputActive = false;
+						m_PendingTextInputRearmFrames = 0;
+					}
+#endif
 				}
 				if (m_SDLWindow) {
 					handleTouchEvent(m_SDLWindow, event);

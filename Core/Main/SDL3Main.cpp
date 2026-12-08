@@ -1268,6 +1268,8 @@ int main(int argc, char* argv[])
 		// made iOS start such a gesture: the app went inactive for 2-5 seconds at a time, nine times
 		// in one 17-minute match on the iPhone Duo, with the game paused and the touches lost.
 		SDL_SetHint(SDL_HINT_IOS_HIDE_HOME_INDICATOR, "2");
+		// GeneralsX @bugfix iOS port 08/12/2026 The keyboard's Return key also hides the keyboard.
+		SDL_SetHint(SDL_HINT_RETURN_KEY_HIDES_IME, "1");
 #endif
 #if defined(__ANDROID__)
 		// Keep running (paused by our own lifecycle gate) instead of blocking
