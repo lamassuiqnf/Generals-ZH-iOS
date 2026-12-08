@@ -22,6 +22,21 @@ vcpkg_from_github(
         android-ice-stun-spin.patch
 )
 
+# GeneralsX @build iOS port 08/12/2026 iOS is Darwin: GNS 1.6.0's CMake only knows
+# CMAKE_SYSTEM_NAME Darwin for Apple and aborts on "iOS". Treat iOS like macOS (OSX define,
+# the same BSD sockets, getifaddrs and sysctl paths), for the GeneralsOnline P2P transport.
+if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    foreach(gx_file IN ITEMS "CMakeLists.txt" "src/CMakeLists.txt")
+        file(READ "${SOURCE_PATH}/${gx_file}" gx_text)
+        string(FIND "${gx_text}" "CMAKE_SYSTEM_NAME MATCHES Darwin" gx_at)
+        if(gx_at EQUAL -1)
+            message(FATAL_ERROR "GNS ${gx_file}: Darwin branch not found, update the iOS fix")
+        endif()
+        string(REPLACE "CMAKE_SYSTEM_NAME MATCHES Darwin" "CMAKE_SYSTEM_NAME MATCHES \"Darwin|iOS\"" gx_text "${gx_text}")
+        file(WRITE "${SOURCE_PATH}/${gx_file}" "${gx_text}")
+    endforeach()
+endif()
+
 vcpkg_check_features(
     OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
