@@ -148,20 +148,44 @@ while read -r lang; do
 done <<< "${LANG_INDEX}"
 [[ ${LANG_COUNT} -gt 0 ]] || { echo "ERROR: no language packs bundled"; exit 1; }
 
-# Community Patch 2 (TheSuperHackers/GeneralsGamePatch2), switchable in the launcher. Pinned to the
-# build GeneralsOnline ships (cdn.playgenerals.online manifest) so online INI checksums match.
-echo "==> Bundling Community Patch 2"
-PATCH2_VERSION="${GX_PATCH2_VERSION:-1.0.1}"
-PATCH2_SHA256="${GX_PATCH2_SHA256:-6a02aca9aebe6602b3e4bb76bf6e2cf35086a33fec7c6f000d8e7a4048629775}"
-PATCH2_TMP="$(mktemp -d)"
-curl -fsSL --retry 3 -o "${PATCH2_TMP}/patch2.zip" \
-    "https://github.com/TheSuperHackers/GeneralsGamePatch2/releases/download/${PATCH2_VERSION}/500_900_CommunityPatch_CoreINI.zip"
-unzip -q -o "${PATCH2_TMP}/patch2.zip" -d "${PATCH2_TMP}"
-echo "${PATCH2_SHA256}  ${PATCH2_TMP}/500_900_CommunityPatch_CoreINI.big" | shasum -a 256 -c -
-mkdir -p "${APP}/GameSupport/Patches"
-cp "${PATCH2_TMP}/500_900_CommunityPatch_CoreINI.big" "${APP}/GameSupport/Patches/"
-rm -rf "${PATCH2_TMP}"
-echo "    Community Patch 2 ${PATCH2_VERSION}"
+# GeneralsX @feature iOS 08/12/2026 GeneralsOnline game data: the community patch every online
+# game is played with and the community maps, from the package GeneralsOnline publishes
+# (cdn.playgenerals.online/manifest.json, as the Android launcher's "Online game data"). Bundled
+# so the first launch is ready offline; the launcher downloads newer versions on its own
+# (OnlineData.swift). Only GeneralsOnlineGameData/ and Maps/ are taken -- the rest is Windows-only.
+# If the CDN cannot be reached, falls back to Community Patch 2 alone, pinned.
+echo "==> Bundling GeneralsOnline game data"
+ONLINE_OUT="${APP}/GameSupport/OnlineData"
+ONLINE_TMP="$(mktemp -d)"
+mkdir -p "${ONLINE_OUT}"
+ONLINE_OK=0
+if curl -fsSL --retry 3 --max-time 60 -o "${ONLINE_TMP}/manifest.json" https://cdn.playgenerals.online/manifest.json; then
+    ONLINE_VERSION="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"].strip())' "${ONLINE_TMP}/manifest.json")"
+    ONLINE_URL="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["download_url"].strip())' "${ONLINE_TMP}/manifest.json")"
+    ONLINE_SHA="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["sha256"].strip().lower())' "${ONLINE_TMP}/manifest.json")"
+    if [[ "${ONLINE_URL}" == https://* ]] && curl -fsSL --retry 3 --max-time 600 -o "${ONLINE_TMP}/go.zip" "${ONLINE_URL}" \
+        && echo "${ONLINE_SHA}  ${ONLINE_TMP}/go.zip" | shasum -a 256 -c - >/dev/null; then
+        unzip -q -o "${ONLINE_TMP}/go.zip" 'GeneralsOnlineGameData/*' 'Maps/*' -d "${ONLINE_OUT}"
+        if [[ -f "${ONLINE_OUT}/GeneralsOnlineGameData/500_900_CommunityPatch_CoreINI.big" ]]; then
+            printf '%s' "${ONLINE_VERSION}" > "${ONLINE_OUT}/VERSION"
+            ONLINE_OK=1
+            echo "    GeneralsOnline data ${ONLINE_VERSION}: $(find "${ONLINE_OUT}/Maps" -type f | wc -l | tr -d ' ') map files"
+        fi
+    fi
+fi
+if [[ ${ONLINE_OK} -eq 0 ]]; then
+    echo "    WARNING: GeneralsOnline CDN unavailable; bundling Community Patch 2 only"
+    rm -rf "${ONLINE_OUT}"; mkdir -p "${ONLINE_OUT}/GeneralsOnlineGameData"
+    PATCH2_VERSION="${GX_PATCH2_VERSION:-1.0.1}"
+    PATCH2_SHA256="${GX_PATCH2_SHA256:-6a02aca9aebe6602b3e4bb76bf6e2cf35086a33fec7c6f000d8e7a4048629775}"
+    curl -fsSL --retry 3 -o "${ONLINE_TMP}/patch2.zip" \
+        "https://github.com/TheSuperHackers/GeneralsGamePatch2/releases/download/${PATCH2_VERSION}/500_900_CommunityPatch_CoreINI.zip"
+    unzip -q -o "${ONLINE_TMP}/patch2.zip" -d "${ONLINE_TMP}"
+    echo "${PATCH2_SHA256}  ${ONLINE_TMP}/500_900_CommunityPatch_CoreINI.big" | shasum -a 256 -c -
+    cp "${ONLINE_TMP}/500_900_CommunityPatch_CoreINI.big" "${ONLINE_OUT}/GeneralsOnlineGameData/"
+    printf 'patch2-%s' "${PATCH2_VERSION}" > "${ONLINE_OUT}/VERSION"
+fi
+rm -rf "${ONLINE_TMP}"
 
 # Empty built-in game data folder: put your Zero Hour files here (inside the IPA) before
 # installing and the app uses them instead of the Files app copy (see SDL3Main.cpp).

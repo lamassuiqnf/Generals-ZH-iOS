@@ -45,6 +45,7 @@ struct LauncherRootView: View {
         .onAppear {
             model.validate()
             model.account.refreshSilently()
+            OnlineDataUpdater.shared.checkOnLaunch()
         }
         .alert(L("Could not save the setting"), isPresented: Binding(
             get: { model.saveError != nil },

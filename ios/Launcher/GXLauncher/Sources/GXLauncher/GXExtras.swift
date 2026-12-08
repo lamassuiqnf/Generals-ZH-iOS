@@ -22,7 +22,7 @@
 //     (<App>.app/Languages/<lang>/generals.str); the engine gets the chosen pack by absolute path
 //     (GENERALSX_TEXT_LANGUAGE + GENERALSX_TEXT_FILE, GameText.cpp).
 //   - Community Patch 2 (TheSuperHackers/GeneralsGamePatch2), the data patch GeneralsOnline uses,
-//     shipped in <App>.app/GameSupport/Patches (two levels down, so the engine archive scan skips it) and switched on/off (ArchiveFileSystem.cpp mounts it from
+//     taken from the GeneralsOnline package (OnlineData.swift; GameSupport/OnlineData, deep enough that the engine archive scan skips it) and switched on/off (ArchiveFileSystem.cpp mounts it from
 //     <user data>/GeneralsOnlineGameData unless gx_no_community_patch.txt is present).
 //   - GeneralsOnline sign-in / sign-up (the website login-code flow of the PC client and the Android
 //     launcher), writing the session marker GeneralsOnline_AndroidGlue.cpp reads.
@@ -144,10 +144,8 @@ enum CommunityPatch {
     static let prefKey = "gx_community_patch_enabled"
     static let fileName = "500_900_CommunityPatch_CoreINI.big"
 
-    static var bundled: URL? {
-        let url = Bundle.main.bundleURL.appendingPathComponent("GameSupport/Patches", isDirectory: true).appendingPathComponent(fileName)
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
-    }
+    /// The GeneralsOnline package's copy: downloaded when newer, otherwise the one in the IPA (OnlineData).
+    static var bundled: URL? { OnlineData.activePatch }
 
     /// On by default, as in the GeneralsOnline PC client.
     static var enabled: Bool {
@@ -391,6 +389,47 @@ struct CommunityPatchSection: View {
             } header: {
                 Text(L("Community Patch 2"))
             }
+        }
+        OnlineDataSection()
+    }
+}
+
+/// GeneralsOnline game data: version in use, update state and a manual check (OnlineData.swift).
+struct OnlineDataSection: View {
+    @ObservedObject private var updater = OnlineDataUpdater.shared
+
+    var body: some View {
+        Section {
+            LabeledContent(L("Version")) {
+                Text(updater.version ?? L("Not installed yet."))
+                    .font(.callout.monospaced())
+            }
+            HStack {
+                Text(statusText).font(.footnote).foregroundStyle(.secondary)
+                Spacer()
+                switch updater.state {
+                case .checking, .downloading, .installing:
+                    ProgressView()
+                default:
+                    Button(L("Check for updates")) { updater.check() }
+                }
+            }
+        } header: {
+            Text(L("Online game data"))
+        } footer: {
+            Text(L("The community patch and maps GeneralsOnline games are played with. Included in the app and updated automatically when GeneralsOnline publishes a new version."))
+        }
+    }
+
+    private var statusText: String {
+        switch updater.state {
+        case .idle: return ""
+        case .checking: return L("Checking for updates…")
+        case .downloading(let percent): return L("Downloading… %@", "\(percent)%")
+        case .installing: return L("Installing…")
+        case .upToDate: return L("Up to date")
+        case .updated(let version): return L("Updated to %@", version)
+        case .failed(let reason): return L("Update failed: %@", reason)
         }
     }
 }

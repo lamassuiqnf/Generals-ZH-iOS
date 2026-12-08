@@ -136,11 +136,13 @@ public enum ZipReader {
     // MARK: Extracting
 
     /// Extracts every entry into `destination` (created). `progress` gets bytes written so far and
-    /// the total; return false from `shouldContinue` to cancel.
+    /// the total; return false from `shouldContinue` to cancel. `include`, when given, picks the
+    /// entries (by their name in the archive) to extract; the others are skipped.
     public static func extract(_ url: URL, to destination: URL,
+                               include: ((String) -> Bool)? = nil,
                                progress: ((UInt64, UInt64) -> Void)? = nil,
                                shouldContinue: (() -> Bool)? = nil) throws {
-        let list = try entries(of: url)
+        let list = try entries(of: url).filter { include?($0.name) ?? true }
         let fm = FileManager.default
         try fm.createDirectory(at: destination, withIntermediateDirectories: true)
         let total = list.reduce(UInt64(0)) { $0 + $1.uncompressedSize }
