@@ -28,13 +28,14 @@ import GXLauncherCore
 @MainActor
 final class LauncherModel: ObservableObject {
     enum Section: String, CaseIterable, Identifiable, Hashable {
-        case home, online, interface, tools, help
+        case home, online, mods, interface, tools, help
         var id: String { rawValue }
 
         var title: String {
             switch self {
             case .home: return L("Home")
             case .online: return L("Online")
+            case .mods: return L("Mods")
             case .interface: return L("Interface")
             case .tools: return L("Tools")
             case .help: return L("Help")
@@ -45,6 +46,7 @@ final class LauncherModel: ObservableObject {
             switch self {
             case .home: return "play.circle"
             case .online: return "globe"
+            case .mods: return "puzzlepiece.extension"
             case .interface: return "slider.horizontal.3"
             case .tools: return "wrench.and.screwdriver"
             case .help: return "questionmark.circle"

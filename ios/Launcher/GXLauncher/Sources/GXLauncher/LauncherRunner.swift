@@ -163,6 +163,9 @@ enum LauncherRunner {
         // Community Patch 2, chosen on Home.
         GameLanguage.apply(dataFolder: outcome.source?.url)
         CommunityPatch.apply()
+        // GeneralsX @feature iOS launcher 08/12/2026 The mods switched on in Mods (mods_active.txt).
+        let modFolders = ModStore.writeActiveList(paths: paths)
+        log("mods: \(modFolders.isEmpty ? "none" : modFolders.map(\.lastPathComponent).joined(separator: ", "))")
         log("community patch: \(CommunityPatch.enabled && CommunityPatch.bundled != nil ? "on" : "off")")
         for (name, value) in outcome.plan.environment {
             log("setenv \(name)=\(value)")

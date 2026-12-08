@@ -106,6 +106,7 @@ struct LauncherRootView: View {
         switch section {
         case .home: HomeView(model: model)
         case .online: OnlineView(account: model.account)
+        case .mods: ModsView()
         case .interface: InterfaceView(model: model)
         case .tools: ToolsView(model: model)
         case .help: HelpView()

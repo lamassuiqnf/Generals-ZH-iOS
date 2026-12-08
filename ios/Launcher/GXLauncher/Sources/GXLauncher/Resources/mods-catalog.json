@@ -1,0 +1,94 @@
+{
+ "mods": [
+  {
+   "id": "contra",
+   "name": "Contra",
+   "summary": {
+    "english": "A large overhaul: new units, generals, maps and rebalanced factions.",
+    "arabic": "تعديل شامل كبير: وحدات وجنرالات وخرائط جديدة مع موازنة جديدة للفصائل."
+   },
+   "page": "https://www.moddb.com/mods/contra/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "rise-of-the-reds",
+   "name": "Rise of the Reds",
+   "summary": {
+    "english": "Adds Russia and the European Continental Alliance as new factions, with new units and maps.",
+    "arabic": "يضيف روسيا والتحالف الأوروبي كفصيلين جديدين مع وحدات وخرائط جديدة."
+   },
+   "page": "https://www.moddb.com/mods/rise-of-the-reds/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "shockwave",
+   "name": "ShockWave",
+   "summary": {
+    "english": "Expands every general with new units, upgrades and superweapons.",
+    "arabic": "يوسّع كل جنرال بوحدات وترقيات وأسلحة خارقة جديدة."
+   },
+   "page": "https://www.moddb.com/mods/cc-shockwave/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "the-end-of-days",
+   "name": "The End of Days",
+   "summary": {
+    "english": "A new storyline with new factions and units.",
+    "arabic": "قصة جديدة مع فصائل ووحدات جديدة."
+   },
+   "page": "https://www.moddb.com/mods/the-end-of-days/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "nproject",
+   "name": "NProject Mod",
+   "summary": {
+    "english": "Improved visuals and gameplay changes for Zero Hour.",
+    "arabic": "تحسينات في الرسوم وتغييرات في طريقة اللعب لـ Zero Hour."
+   },
+   "page": "https://www.moddb.com/mods/nproject-mod/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "cold-war-crisis",
+   "name": "Cold War Crisis",
+   "summary": {
+    "english": "The Cold War era: NATO against the Warsaw Pact.",
+    "arabic": "حقبة الحرب الباردة: الناتو ضد حلف وارسو."
+   },
+   "page": "https://www.moddb.com/mods/cold-war-crisis/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "cc-untitled",
+   "name": "C&C Untitled²",
+   "summary": {
+    "english": "A total conversion with its own factions and art.",
+    "arabic": "تحويل كامل بفصائل ورسومات خاصة به."
+   },
+   "page": "https://www.moddb.com/mods/cc-untitled/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "zh-enhanced",
+   "name": "Zero Hour: Enhanced",
+   "summary": {
+    "english": "Zero Hour with improved effects, textures and balance.",
+    "arabic": "Zero Hour مع تأثيرات وخامات وموازنة محسّنة."
+   },
+   "page": "https://www.moddb.com/mods/cc-generals-zero-hour-enhanced/downloads",
+   "offlineOnly": true
+  },
+  {
+   "id": "supercolors",
+   "name": "Zero Hour SUPERCOLORS",
+   "summary": {
+    "english": "More player colours for skirmish and multiplayer.",
+    "arabic": "ألوان إضافية للاعبين في المعارك والمباريات الجماعية."
+   },
+   "page": "https://www.moddb.com/mods/zero-hour-supercolors/downloads",
+   "offlineOnly": true
+  }
+ ]
+}
