@@ -19,6 +19,11 @@ on:
         type: choice
         options: [hmdev, casper]
         default: hmdev
+      runner:
+        description: "Mac runner image (pick another when one pool has no capacity)"
+        type: choice
+        options: [macos-26, macos-15, macos-15-intel]
+        default: macos-26
   push:
     branches: [ios-go]
     paths-ignore:
@@ -30,7 +35,7 @@ on:
       - "**.md"
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.brand || 'hmdev' }}
+  group: ios-${{ github.ref }}-${{ inputs.brand || 'hmdev' }}-${{ inputs.runner || 'macos-26' }}
   cancel-in-progress: true
 
 env:
@@ -40,7 +45,7 @@ env:
 jobs:
   build-ios:
     name: iOS arm64 IPA
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 300
 
     steps:
