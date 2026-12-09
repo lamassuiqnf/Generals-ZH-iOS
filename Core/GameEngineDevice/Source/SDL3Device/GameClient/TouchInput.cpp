@@ -172,8 +172,7 @@ namespace
 	{
 		const Object *obj = picked ? picked->getObject() : nullptr;
 		fprintf(stderr, "[touch] tap %d,%d -> %s | picked=%s own=%d selected=%d terrain=%d selCount=%d "
-		                "controllable=%d forceAttack=%d waypoint=%d order=%d
-",
+		                "controllable=%d forceAttack=%d waypoint=%d order=%d\n",
 		        x, y, outcome,
 		        obj ? obj->getTemplate()->getName().str() : "none",
 		        obj ? (Int)obj->isLocallyControlled() : 0,

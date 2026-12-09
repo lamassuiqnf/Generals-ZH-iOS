@@ -257,8 +257,7 @@ Bool Transport::doSend() {
 				if (!s_loggedRefusedBroadcast)
 				{
 					s_loggedRefusedBroadcast = TRUE;
-					fprintf(stderr, "[LAN] broadcast refused by the system (errno %d); dropped -- use Direct Connect
-", errno);
+					fprintf(stderr, "[LAN] broadcast refused by the system (errno %d); dropped -- use Direct Connect\n", errno);
 				}
 				m_outBuffer[i].length = 0;
 			}
