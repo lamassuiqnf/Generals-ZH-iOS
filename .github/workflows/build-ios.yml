@@ -30,7 +30,7 @@ on:
       - "**.md"
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}-${{ inputs.brand || 'hmdev' }}
   cancel-in-progress: true
 
 env:
