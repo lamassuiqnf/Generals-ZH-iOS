@@ -25955,3 +25955,7 @@ END
 GX:GroupCleared
 "Grupa %d jest izprazdnjena"
 END
+
+GX:GroupSaved
+"Grupa %d sohranjena"
+END

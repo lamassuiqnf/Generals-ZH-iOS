@@ -25953,3 +25953,7 @@ END
 GX:GroupCleared
 "تم تفريغ المجموعة %d"
 END
+
+GX:GroupSaved
+"تم حفظ المجموعة %d"
+END

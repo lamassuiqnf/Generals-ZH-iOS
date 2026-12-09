@@ -29,6 +29,11 @@
 #include "GameNetwork/Transport.h"
 #include "GameNetwork/NetworkInterface.h"
 
+#if !defined(_WIN32)
+#include <errno.h>
+#include <stdio.h>
+#endif
+
 
 //--------------------------------------------------------------------------
 // Packet-level encryption is an XOR operation, for speed reasons.  To get
@@ -236,6 +241,28 @@ Bool Transport::doSend() {
 						PRINTF_IP_AS_4_INTS(m_outBuffer[i].addr), m_outBuffer[i].port));
 				}
 			}
+#if !defined(_WIN32)
+			// GeneralsX @bugfix iOS port 09/12/2026 A broadcast the system refuses for good is dropped
+			// instead of kept for another try. iOS refuses every broadcast from an app without Apple's
+			// multicast entitlement (EHOSTUNREACH), which a sideloaded app cannot have; the LAN lobby
+			// broadcasts every few seconds, the refused messages were never removed, and once they
+			// filled the queue nothing else could be sent either -- a direct join request included.
+			// Only broadcasts, and only errors that a retry cannot fix: everything else keeps the
+			// original retry.
+			else if (m_outBuffer[i].addr == 0xFFFFFFFFu &&
+							 (errno == EHOSTUNREACH || errno == ENETUNREACH || errno == EACCES ||
+								errno == EPERM || errno == EADDRNOTAVAIL))
+			{
+				static Bool s_loggedRefusedBroadcast = FALSE;
+				if (!s_loggedRefusedBroadcast)
+				{
+					s_loggedRefusedBroadcast = TRUE;
+					fprintf(stderr, "[LAN] broadcast refused by the system (errno %d); dropped -- use Direct Connect
+", errno);
+				}
+				m_outBuffer[i].length = 0;
+			}
+#endif
 			else
 			{
 				//DEBUG_LOG(("Could not write to socket!!!  Not discarding message!"));

@@ -22,6 +22,8 @@
 
 #include "SDL3Device/GameClient/TouchInput.h"
 
+#include <stdio.h>
+
 #include "Common/GameType.h"
 #include "Common/MessageStream.h"
 #include "Common/AcademyStats.h"
@@ -160,6 +162,30 @@ namespace
 		}
 	}
 
+	/**
+		GeneralsX @tweak iOS port 09/12/2026 One line per battlefield tap saying what the tap found and
+		what it became. Testers report that with an army selected a tap on another unit or a factory
+		does not select it, and nothing in the code explains it on its own; this line in a log shows
+		which rule took the tap. Taps are a few per second at most, so it is always on.
+	*/
+	void logTap(const char *outcome, Int x, Int y, const Drawable *picked, Bool onTerrain, GameMessage::Type order)
+	{
+		const Object *obj = picked ? picked->getObject() : nullptr;
+		fprintf(stderr, "[touch] tap %d,%d -> %s | picked=%s own=%d selected=%d terrain=%d selCount=%d "
+		                "controllable=%d forceAttack=%d waypoint=%d order=%d
+",
+		        x, y, outcome,
+		        obj ? obj->getTemplate()->getName().str() : "none",
+		        obj ? (Int)obj->isLocallyControlled() : 0,
+		        picked ? (Int)picked->isSelected() : 0,
+		        (Int)onTerrain,
+		        TheInGameUI ? TheInGameUI->getSelectCount() : 0,
+		        TheInGameUI ? (Int)TheInGameUI->areSelectedObjectsControllable() : 0,
+		        TheInGameUI ? (Int)TheInGameUI->isInForceAttackMode() : 0,
+		        TheInGameUI ? (Int)TheInGameUI->isInWaypointMode() : 0,
+		        (Int)order);
+	}
+
 	/// Issue the context order for a point, exactly as the click path does.
 	void issueContextOrder(Drawable *draw, const Coord3D &pos)
 	{
@@ -291,12 +317,18 @@ namespace TouchInput
 		// branch exists so a tap arriving by some other route cannot fall through and
 		// be read as a move order.
 		if (hasArmedCommand())
+		{
+			logTap("armed-command", x, y, nullptr, FALSE, GameMessage::MSG_INVALID);
 			return;
+		}
 
 		// 1b. The force-attack button owns the next tap the same way: whatever is under the
 		//     finger, your own units included, is the target -- never a selection.
 		if (forceAttackTap(pixel))
+		{
+			logTap("force-attack", x, y, pickForOrder(pixel), TRUE, GameMessage::MSG_INVALID);
 			return;
+		}
 
 		Coord3D pos;
 		const Bool onTerrain = TheTacticalView->screenToTerrain(&pixel, &pos);
@@ -315,22 +347,33 @@ namespace TouchInput
 															 selectionInteractsWith(selectable, pos);
 				if (!interacts)
 				{
+					logTap("select-own", x, y, selectable, onTerrain, GameMessage::MSG_INVALID);
 					selectOnly(selectable, TRUE);
 					return;
 				}
+				logTap("order-onto-own", x, y, selectable, onTerrain,
+				       TheGameClient ? TheGameClient->evaluateContextCommand(selectable, &pos, CommandTranslator::EVALUATE_ONLY)
+				                     : GameMessage::MSG_INVALID);
 				// else: fall through and let it be an order onto that object
 			}
 		}
 
 		if (!onTerrain)
+		{
+			logTap("off-terrain", x, y, selectable, FALSE, GameMessage::MSG_INVALID);
 			return;
+		}
 
 		// 3. An order, if there is anything to order.
 		if (hasControllableSelection())
 		{
-			issueContextOrder(pickForOrder(pixel), pos);
+			Drawable *target = pickForOrder(pixel);
+			logTap("order", x, y, target, TRUE, GameMessage::MSG_INVALID);
+			issueContextOrder(target, pos);
 			return;
 		}
+
+		logTap(selectable != nullptr ? "select" : "deselect", x, y, selectable, TRUE, GameMessage::MSG_INVALID);
 
 		// 4. Nothing selectable, nothing to order: a tap on empty ground clears the
 		//    selection, the same as a click on empty ground does.

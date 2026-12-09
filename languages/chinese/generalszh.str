@@ -25953,3 +25953,7 @@ END
 GX:GroupCleared
 "已清空第 %d 组"
 END
+
+GX:GroupSaved
+"已保存编队 %d"
+END

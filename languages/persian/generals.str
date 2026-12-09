@@ -25955,3 +25955,7 @@ END
 GX:GroupCleared
 "گروه %d خالی شد"
 END
+
+GX:GroupSaved
+"گروه %d ذخیره شد"
+END

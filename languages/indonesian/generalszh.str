@@ -25950,3 +25950,7 @@ GX:GroupCleared
 "Grup %d dikosongkan"
 END
 
+GX:GroupSaved
+"Grup %d disimpan"
+END
+

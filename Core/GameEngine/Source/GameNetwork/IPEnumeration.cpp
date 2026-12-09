@@ -41,7 +41,15 @@
 // (rmnet*, ccmni*) or VPN tunnels (tun*).
 static bool isLanInterface(const char *name)
 {
-	static const char *const prefixes[] = { "wlan", "swlan", "ap", "softap", "eth", "rndis", "ncm", "usb" };
+	// GeneralsX @bugfix iOS port 09/12/2026 Apple names its Wi-Fi and Ethernet "en*" and the Personal
+	// Hotspot "bridge*", none of which matched, so an iPhone listed every interface and, the list being
+	// sorted by address, hosted LAN games on its mobile-data address (pdp_ip0, often 10.x) instead of
+	// Wi-Fi's 192.168.x: the other device sent its join request to an address it cannot reach.
+	static const char *const prefixes[] = { "wlan", "swlan", "ap", "softap", "eth", "rndis", "ncm", "usb"
+#if defined(__APPLE__)
+		, "en", "bridge"
+#endif
+	};
 	for (const char *prefix : prefixes)
 	{
 		if (strncmp(name, prefix, strlen(prefix)) == 0)

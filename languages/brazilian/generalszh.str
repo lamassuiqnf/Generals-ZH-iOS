@@ -25953,3 +25953,7 @@ END
 GX:GroupCleared
 "Grupo %d esvaziado"
 END
+
+GX:GroupSaved
+"Grupo %d salvo"
+END

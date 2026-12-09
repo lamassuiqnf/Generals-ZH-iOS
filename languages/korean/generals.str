@@ -25953,3 +25953,7 @@ END
 GX:GroupCleared
 "%d번 그룹을 비웠습니다"
 END
+
+GX:GroupSaved
+"부대 %d 저장됨"
+END

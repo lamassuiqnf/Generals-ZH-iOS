@@ -25952,3 +25952,7 @@ END
 GX:GroupCleared
 "Групу %d очищено"
 END
+
+GX:GroupSaved
+"Групу %d збережено"
+END

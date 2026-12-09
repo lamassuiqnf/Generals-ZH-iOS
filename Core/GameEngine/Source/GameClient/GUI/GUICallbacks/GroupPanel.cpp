@@ -28,10 +28,11 @@
 // GXUiScale::setControlBarLeftEdge); "-" in the column's first row closes it, ">" beside it widens it
 // with the army buttons. Every game starts with it closed.
 //
-// Groups: a tap selects the group, or assigns the selection to it while it is empty; a two-finger
-// tap (right click) always assigns; holding a group button for GROUP_HOLD_MS (the red clock wipe)
-// and releasing clears it, through MSG_CREATE_TEAM<n> with no objects (Player.cpp clears the squad
-// first), so the battlefield selection is never touched. The army buttons start shown as the control
+// Groups: a tap selects the group, or assigns the selection to it while it is empty; a right click
+// (a mouse) always assigns; holding a group button for GROUP_HOLD_MS (the red clock wipe) and
+// releasing saves the current selection into it, as Ctrl+<n> does, or clears it when nothing is
+// selected, through MSG_CREATE_TEAM<n> with no objects (Player.cpp clears the squad first), so the
+// battlefield selection is never touched. The army buttons start shown as the control
 // scheme says (GXControlScheme::ARMY_BUTTONS).
 //
 // GroupPanel.wnd is a loose file (Window\GroupPanel.wnd) rather than part of the game's archives.
@@ -48,6 +49,7 @@
 #include "GameClient/Color.h"
 #include "GameClient/ControlBar.h"
 #include "GameClient/Display.h"
+#include "GameClient/Drawable.h"
 #include "GameClient/DisplayString.h"
 #include "GameClient/DisplayStringManager.h"
 #include "GameClient/GadgetPushButton.h"
@@ -63,6 +65,7 @@
 #include "GameClient/WindowLayout.h"
 #include "GameClient/WinInstanceData.h"
 #include "GameLogic/GameLogic.h"
+#include "GameLogic/Object.h"
 #include "GameLogic/Squad.h"
 #include <map>
 
@@ -73,6 +76,7 @@ enum { ARMY_SCREEN, ARMY_MAP, ARMY_PLANES, ARMY_HELICOPTERS, ARMY_GROUND, ARMY_H
 static NameKeyType s_parentID = NAMEKEY_INVALID;
 static NameKeyType s_buttonHandleID = NAMEKEY_INVALID;
 static NameKeyType s_buttonArmyToggleID = NAMEKEY_INVALID;
+static NameKeyType s_buttonDeselectID = NAMEKEY_INVALID;
 static NameKeyType s_groupRowID = NAMEKEY_INVALID;
 static NameKeyType s_buttonGroupID[10];
 static NameKeyType s_armyButtonID[ARMY_BUTTON_COUNT];
@@ -157,6 +161,26 @@ static void selectArmy(Int which)
 	}
 }
 
+// GeneralsX @feature iOS port 09/12/2026 The deselect button ("X", beside the column's handle): a
+// button for what a long press or a two-finger tap on the battlefield already does, which testers did
+// not find. Backs out of everything a selection carries -- an armed command, the force-attack and
+// waypoint modes, a building about to be placed -- and clears the selection, through the same
+// InGameUI calls the touch gestures use (TouchInput::cancelOrDeselect), so the logic gets the same
+// message a click on empty ground sends.
+static void deselectAll()
+{
+	if (!canSelectArmy()) {
+		return;
+	}
+	TheInGameUI->setGUICommand(nullptr);
+	TheInGameUI->setForceAttackMode(FALSE);
+	TheInGameUI->setWaypointMode(FALSE);
+	if (TheInGameUI->getPendingPlaceSourceObjectID() != INVALID_ID) {
+		TheInGameUI->placeBuildAvailable(nullptr, nullptr);
+	}
+	TheInGameUI->deselectAllDrawables();
+}
+
 // A language pack may carry its own labels; otherwise the text language's short names.
 static UnicodeString armyButtonLabel(Int index)
 {
@@ -206,6 +230,7 @@ static void cacheWidgetIDs()
 	s_parentID = TheNameKeyGenerator->nameToKey("GroupPanel.wnd:GroupPanelParent");
 	s_buttonHandleID = TheNameKeyGenerator->nameToKey("GroupPanel.wnd:ButtonHandle");
 	s_buttonArmyToggleID = TheNameKeyGenerator->nameToKey("GroupPanel.wnd:ButtonArmyToggle");
+	s_buttonDeselectID = TheNameKeyGenerator->nameToKey("GroupPanel.wnd:ButtonDeselect");
 	s_groupRowID = TheNameKeyGenerator->nameToKey("GroupPanel.wnd:GroupRow");
 	static const char *const kArmyNames[ARMY_BUTTON_COUNT] = {
 		"GroupPanel.wnd:ArmyScreen", "GroupPanel.wnd:ArmyMap", "GroupPanel.wnd:ArmyPlanes",
@@ -267,9 +292,37 @@ static void handleGroupCommand(Int group, Bool forceAssign)
 		: (GameMessage::Type)(GameMessage::MSG_META_SELECT_TEAM0 + group));
 }
 
-static void handleGroupClear(Int group)
+// GeneralsX @tweak iOS port 09/12/2026 Holding a group button is Ctrl+<n>: it saves what is selected
+// into the group, replacing what was there, and clears the group only when nothing of the player's is
+// selected (Ctrl+<n> with an empty selection does the same). It used to clear always, so a group in use
+// could not be given a new army on a touchscreen at all: a tap recalls it, and the two-finger tap the
+// header mentions never reaches a button (in a game it cancels the selection). Testers, and issue #95
+// of the Android port, asked for exactly this.
+static Bool hasOwnSelection()
+{
+	if (!TheInGameUI) {
+		return FALSE;
+	}
+	const DrawableList *selected = TheInGameUI->getAllSelectedDrawables();
+	for (DrawableListCIt it = selected->begin(); it != selected->end(); ++it) {
+		const Object *obj = (*it) ? (*it)->getObject() : nullptr;
+		if (obj && obj->isLocallyControlled()) {
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+static void handleGroupHold(Int group)
 {
 	if (!TheMessageStream || group < 0 || group > 9) {
+		return;
+	}
+	if (hasOwnSelection()) {
+		handleGroupCommand(group, TRUE);
+		if (TheInGameUI && TheGameText) {
+			TheInGameUI->message(TheGameText->fetch("GX:GroupSaved"), group);
+		}
 		return;
 	}
 	TheMessageStream->appendMessage((GameMessage::Type)(GameMessage::MSG_CREATE_TEAM0 + group));
@@ -523,6 +576,7 @@ static void applyButtonFaces()
 	}
 	applyButtonFace(panelWindow(s_buttonHandleID));
 	applyButtonFace(panelWindow(s_buttonArmyToggleID));
+	applyButtonFace(panelWindow(s_buttonDeselectID));
 	for (Int i = 0; i < 10; ++i) {
 		applyButtonFace(panelWindow(s_buttonGroupID[i]));
 	}
@@ -760,6 +814,10 @@ void GroupPanelFollowControlBar(Int barScreenX, Int barScreenY, Bool visible)
 			}
 		}
 		placeButton(handle, g.x0, barScreenY - g.rowHeight - g.gap, px, py, g.cellWidth, g.rowHeight);
+		if (GameWindow *deselect = panelWindow(s_buttonDeselectID)) {
+			deselect->winHide(FALSE);
+			placeButton(deselect, g.x0 + g.cellWidth + g.gap, barScreenY - g.rowHeight - g.gap, px, py, g.cellWidth, g.rowHeight);
+		}
 		fitParentToVisibleContent();
 		return;
 	}
@@ -776,8 +834,13 @@ void GroupPanelFollowControlBar(Int barScreenX, Int barScreenY, Bool visible)
 	s_backdropValid = TRUE;
 	parent->winClearStatus(WIN_STATUS_NO_INPUT);
 
-	// First row: close, and the army switch.
+	// First row: close, and the army switch. The deselect button stays where it is with the column
+	// closed: in the cell above the army switch.
 	placeButton(handle, g.x0, top, px, py, g.cellWidth, g.rowHeight);
+	if (GameWindow *deselect = panelWindow(s_buttonDeselectID)) {
+		deselect->winHide(FALSE);
+		placeButton(deselect, g.x0 + g.cellWidth + g.gap, top - g.rowHeight - g.gap, px, py, g.cellWidth, g.rowHeight);
+	}
 	toggle->winHide(FALSE);
 	placeButton(toggle, g.x0 + g.cellWidth + g.gap, top, px, py, g.cellWidth, g.rowHeight);
 
@@ -841,6 +904,9 @@ void GroupPanelUpdate(WindowLayout *layout, void *userData)
 	}
 
 	const Bool enabled = canSelectArmy();
+	if (GameWindow *deselect = panelWindow(s_buttonDeselectID)) {
+		deselect->winEnable(enabled && TheInGameUI->getSelectCount() > 0);
+	}
 	for (Int i = 0; i < ARMY_BUTTON_COUNT; ++i) {
 		if (GameWindow *button = panelWindow(s_armyButtonID[i])) {
 			button->winEnable(enabled);
@@ -911,6 +977,10 @@ WindowMsgHandledType GroupPanelSystem(GameWindow *window, UnsignedInt msg,
 				setArmyShown(!s_armyShown);
 				return MSG_HANDLED;
 			}
+			if (controlID == (Int)s_buttonDeselectID) {
+				deselectAll();
+				return MSG_HANDLED;
+			}
 			const Int army = findArmyButtonIndex(controlID);
 			if (army >= 0) {
 				selectArmy(army);
@@ -921,7 +991,7 @@ WindowMsgHandledType GroupPanelSystem(GameWindow *window, UnsignedInt msg,
 				const UnsignedInt elapsed = s_pressStartMs[group] != 0 ? timeGetTime() - s_pressStartMs[group] : 0;
 				s_pressStartMs[group] = 0;
 				if (elapsed >= GROUP_HOLD_MS) {
-					handleGroupClear(group);
+					handleGroupHold(group);
 				} else {
 					handleGroupCommand(group, FALSE);
 				}
